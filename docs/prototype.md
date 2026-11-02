@@ -1,6 +1,6 @@
 # Simplest practical 3 × 3 prototype
 
-**Superseded 2026-10-15:** the user has decided to skip the separate 3 × 3 device. No prototype order or enclosure is planned. The original build sequence below is retained for reference; apply its useful checks during the final 9 × 9 assembly. Follow the [current budget and build route](budget-60.md).
+**Superseded 2026-10-15:** the separate 3 × 3 device is skipped, and it references the older 2-inch display. The test checklist below is still useful during the bench tests and the final 9 × 9 assembly. Follow the [step-by-step guide](step-by-step.md).
 
 ## Parts and scope
 

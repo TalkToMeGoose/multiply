@@ -1,4 +1,7 @@
 // Concept illustration in millimetres. Export a PNG for remote chat clients.
+// Board coordinates: x across (0-180), y from the back (0) to the front (230).
+// The raised display band covers y 0-55; the keys sit in holes in the top shell below it.
+// File name kept from the earlier dot-array version; the screen now shows the equation only.
 const fs = require('node:fs');
 const path = require('node:path');
 const sharp = require(require.resolve('sharp', {paths:[
@@ -8,78 +11,75 @@ const project=path.resolve(__dirname,'..');
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;');
 const text=(x,y,value,size=25,fill='#253a3b',extra='')=>`<text x="${x}" y="${y}" font-family="Arial,sans-serif" font-size="${size}" fill="${fill}" ${extra}>${esc(value)}</text>`;
 const rect=(x,y,w,h,fill,r=0,extra='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}" ${extra}/>`;
-const circle=(x,y,r,fill)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}"/>`;
-function star(x,y,r,fill) {
-  const p=[];
-  for(let i=0;i<10;i++) {const a=-Math.PI/2+i*Math.PI/5,d=i%2?r*.44:r;p.push(`${x+Math.cos(a)*d},${y+Math.sin(a)*d}`);}
-  return `<polygon points="${p.join(' ')}" fill="${fill}"/>`;
-}
-function rocket() {
-  // Illustrative vinyl sticker, not an extra physical component or control.
-  return `<g transform="translate(34 30) rotate(-24)" stroke="#faf6e7" stroke-width="1.4" stroke-linejoin="round">
-    <path d="M-4 4 L-8 10 L-7 1 L-3 -4 Z" fill="#d78676"/>
-    <path d="M4 4 L8 10 L7 1 L3 -4 Z" fill="#d78676"/>
-    <path d="M-2 9 Q-4 15 0 18 Q4 15 2 9 Z" fill="#f2c85d"/>
-    <path d="M-4 9 Q-7 -4 0 -13 Q7 -4 4 9 Z" fill="#f5f1df"/>
-    <path d="M-4 -5 Q-2 -11 0 -13 Q2 -11 4 -5 Z" fill="#d78676"/>
-    <circle cx="0" cy="1" r="2.5" fill="#538d9f" stroke-width="1"/>
-  </g>`;
-}
-function stickers() {
-  let s=rocket();
-  s+=star(22,14,2.4,'#f5e3a6')+star(49,39,2.1,'#f5e3a6')+circle(20,45,.8,'#f5f1df');
-  s+=`<g transform="translate(145 29) rotate(-18)"><circle cx="0" cy="0" r="7" fill="#d7a4a1" stroke="#faf6e7" stroke-width="1.2"/><ellipse cx="0" cy="0" rx="12" ry="3" fill="none" stroke="#faf6e7" stroke-width="1.8"/><path d="M-5 -3 Q-1 -7 3 -5" fill="none" stroke="#efd1c8" stroke-width="1.5" stroke-linecap="round"/></g>`;
-  s+=star(158,13,2.3,'#f5e3a6')+star(132,45,2,'#f5e3a6')+circle(164,40,.8,'#f5f1df');
-  return s;
-}
-function display(x=65.52,y=12.64,scale=1) {
-  let s=`<g transform="translate(${x} ${y}) scale(${scale})">`;
-  s+=rect(0,0,48.96,36.72,'#142327',.5);
-  // Equivalent to a landscape 320 x 240 display; geometry stays at physical size.
-  s+=`<text x="24.48" y="7.1" xml:space="preserve" font-family="Arial,sans-serif" font-size="7.4" dominant-baseline="central" text-anchor="middle"><tspan fill="#66baff">6</tspan><tspan fill="#d9e3e2"> × </tspan><tspan fill="#ffaf62">7</tspan><tspan fill="#d9e3e2"> = </tspan><tspan fill="#66baff">42</tspan></text>`;
-  // Fixed 2.6 mm pitch, with a reserved 9 x 9 envelope. Centre this 6 x 7 array.
-  const pitch=2.6,rows=6,cols=7;
-  const originX=24.48-(cols-1)*pitch/2;
-  const originY=14.56+(9-rows)*pitch/2;
-  for(let row=0;row<rows;row++) for(let col=0;col<cols;col++) s+=circle(originX+col*pitch,originY+row*pitch,.94,'#e5eeeb');
+const HOOD=55;
+// Waveshare 17344: 40.8 x 30.6 mm active area, centred in the display band.
+const SCREEN={x:69.6,y:12.2,w:40.8,h:30.6};
+const WINDOW={x:68.6,y:11.2,w:42.8,h:32.6};
+function engravedArtwork(stroke='#116d69') {
+  // Printed-in motifs on the display band: engraved, or cut through to a second colour.
+  let s=`<g fill="none" stroke="${stroke}" stroke-width=".65" stroke-linejoin="round" stroke-linecap="round">`;
+  s+='<g transform="translate(34 29) rotate(-24)"><path d="M-4 9 Q-7 -4 0 -13 Q7 -4 4 9 Z M-4 -4 L-8 10 L-4 7 M4 -4 L8 10 L4 7 M-2 10 Q-3 15 0 18 Q3 15 2 10"/><circle cx="0" cy="1" r="2.5"/><path d="M-4 -5 L4 -5"/></g>';
+  s+='<g transform="translate(146 29) rotate(-18)"><circle r="7"/><ellipse rx="12" ry="3"/><path d="M-4 -3 Q0 -6 3 -4"/></g>';
+  for(const [x,y,r] of [[18,13,2.4],[54,43,2.1],[164,13,2.3],[124,45,2]]) s+=`<path d="M${x} ${y-r} L${x+.65} ${y-.65} L${x+r} ${y} L${x+.65} ${y+.65} L${x} ${y+r} L${x-.65} ${y+.65} L${x-r} ${y} L${x-.65} ${y-.65} Z"/>`;
   return s+'</g>';
+}
+function display(x=SCREEN.x,y=SCREEN.y,scale=1) {
+  let s=`<g transform="translate(${x} ${y}) scale(${scale})">`;
+  s+=rect(0,0,SCREEN.w,SCREEN.h,'#142327',.5);
+  // Two big lines: the factors, then the answer. Even numbers blue, odd orange.
+  const line=(cy,parts)=>`<text x="${SCREEN.w/2}" y="${cy}" xml:space="preserve" font-family="Arial,sans-serif" font-size="11" dominant-baseline="central" text-anchor="middle">${parts}</text>`;
+  s+=line(9.6,'<tspan fill="#66baff">6</tspan><tspan fill="#d9e3e2"> × </tspan><tspan fill="#ffaf62">7</tspan>');
+  s+=line(22.2,'<tspan fill="#d9e3e2">= </tspan><tspan fill="#66baff">42</tspan>');
+  return s+'</g>';
+}
+function windowSheen() {
+  // Clear plastic sheet over the screen.
+  return `<polygon points="${SCREEN.x+1},${SCREEN.y+1} ${SCREEN.x+12},${SCREEN.y+1} ${SCREEN.x+4},${SCREEN.y+SCREEN.h-1} ${SCREEN.x+1},${SCREEN.y+SCREEN.h-1}" fill="#ffffff" fill-opacity=".07"/>`;
+}
+function screenWindow() {
+  return rect(WINDOW.x,WINDOW.y,WINDOW.w,WINDOW.h,'#116b69',1.1)+display()+windowSheen();
+}
+function keys(pressed=[5,6]) {
+  let s='';
+  for(let row=0;row<9;row++) for(let col=0;col<9;col++) {
+    const x=10.5+col*18,y=61.5+row*18;
+    const down=row===pressed[0]&&col===pressed[1];
+    s+=rect(x-.3,y-.3,15.6,15.6,'#116b69',1.5);
+    s+=rect(x,y+.7,15,15,'#d4ceb9',1.4);
+    s+=rect(x,y+(down?.45:0),15,15,down?'#e8e3cf':'#f5f1df',1.4);
+    s+=text(x+7.5,y+7.5+(down?.45:0),`${row+1}×${col+1}`,3.2,'#253a3b','text-anchor="middle" dominant-baseline="central"');
+  }
+  return s;
 }
 function board() {
   let s='<g transform="translate(65 165) scale(3.05)">';
   s+=rect(0,2,180,230,'#116b69',8)+rect(0,0,180,230,'#218c88',8);
-  // Two close strokes suggest an engraved border; clearance from the keys is preserved.
-  s+=rect(4.5,4.5,171,221,'none',5,'stroke="#167774" stroke-width=".55"');
-  s+=rect(4.8,4.9,170.4,220.4,'none',4.8,'stroke="#48a8a0" stroke-width=".22"');
-  s+=stickers();
-  s+=rect(64.52,11.64,50.96,38.72,'#116b69',1.1)+display();
-  for(let row=0;row<9;row++) for(let col=0;col<9;col++) {
-    const x=10.5+col*18,y=61.5+row*18;
-    const pressed=row===5&&col===6;
-    s+=rect(x-.2,y+.3,15.4,15.6,'#116b69',1.5);
-    s+=rect(x,y+.7,15,15,'#d4ceb9',1.4);
-    s+=rect(x,y+(pressed?.45:0),15,15,pressed?'#e8e3cf':'#f5f1df',1.4);
-    s+=text(x+7.5,y+7.5+(pressed?.45:0),`${row+1}×${col+1}`,3.2,'#253a3b','text-anchor="middle" dominant-baseline="central"');
-  }
+  // Raised display band: lighter face, with a shadow line where it steps up from the keys.
+  s+=`<path d="M0 ${HOOD} V8 Q0 0 8 0 H172 Q180 0 180 8 V${HOOD} Z" fill="#2a9a93"/>`;
+  s+=rect(0,HOOD,180,1.6,'#167774');
+  s+=rect(4.5,4.5,171,HOOD-9,'none',4,'stroke="#1b827d" stroke-width=".45"');
+  s+=engravedArtwork()+screenWindow();
+  s+=keys();
   return s+'</g>';
 }
-module.exports={display};
+module.exports={display,engravedArtwork,windowSheen,screenWindow,keys,SCREEN,WINDOW,HOOD};
 if (require.main===module) {
 const width=1300,height=1030;
 let svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">${rect(0,0,width,height,'#ffffff')}`;
-svg+=text(48,59,'Multiply! — equation + dot array',36);
-svg+=text(48,103,'2.4-inch screen · printed border · removable space stickers',25,'#5c706e');
+svg+=text(48,59,'Multiply! — a big, clear answer',36);
+svg+=text(48,103,'2-inch IPS screen · raised display band · printed-in space motifs',25,'#5c706e');
 svg+=board();
 svg+=text(719,191,'Screen detail — enlarged',28);
-svg+=rect(719,220,49*9+14,36.72*9+14,'#116b69',10);
-svg+=display(726,227,9);
-svg+=text(719,613,'6 rows, with 7 dots in each row',25);
-svg+=text(719,653,'The equation and array update together.',23,'#5c706e');
-svg+=text(719,739,'Printed detail',26);
-svg+=text(719,776,'A shallow border around the shell.',23,'#5c706e');
-svg+=text(719,838,'Sticker decoration',26);
-svg+=text(719,875,'Rocket, planet and stars on flat areas.',23,'#5c706e');
-svg+=text(48,962,'Concept: 180 × 230 × 26 mm case · visible screen 49 × 37 mm',25);
-svg+=text(48,1003,'Artwork illustrative; display pixels, print details and fit still to verify.',23,'#5c706e');
+svg+=rect(719,220,SCREEN.w*10+14,SCREEN.h*10+14,'#116b69',10);
+svg+=display(726,227,10);
+svg+=text(719,590,'Just the equation, in big digits',25);
+svg+=text(719,628,'Even numbers blue, odd numbers orange.',23,'#5c706e');
+svg+=text(719,710,'Raised display band',26);
+svg+=text(719,747,'Makes room for the Pico; clear window on top.',23,'#5c706e');
+svg+=text(719,829,'Printed-in decoration',26);
+svg+=text(719,866,'Engraved, or cut through to a second colour.',23,'#5c706e');
+svg+=text(48,962,'Concept: 180 × 230 mm case · visible screen 41 × 31 mm · 12 mm switches under the caps',25);
+svg+=text(48,1003,'Artwork illustrative; heights, print details and fit still to verify.',23,'#5c706e');
 svg+='</svg>';
 const output=path.join(project,'board-array-decoration-mockup');
 fs.writeFileSync(output+'.svg',svg);

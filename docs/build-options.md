@@ -1,6 +1,6 @@
 # Hand-wiring versus custom PCB
 
-Updated 2026-10-17: the user has skipped the separate prototype, clarified that €60 is flexible, and expressed interest in learning PCB design with AI assistance. **Investigate the PCB route with a real delivered quote**; hand-wiring remains the fallback. Follow the [PCB learning plan](pcb-learning-plan.md). Original cost ranges below remain unquoted comparison estimates. A custom PCB helps alignment and repeatability; cap guidance, overtravel, and mechanical support still require design work.
+**Background, 2026-10-17:** this comparison led to the PCB route, which is now the plan, with hand-wiring as the fallback. The cost ranges below are old, unquoted estimates. Current direction: [PCB learning plan](pcb-learning-plan.md) and [step-by-step guide](step-by-step.md).
 
 ## Practical comparison
 

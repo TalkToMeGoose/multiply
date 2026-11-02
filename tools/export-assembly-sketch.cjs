@@ -42,8 +42,8 @@ function diagram(view) {
 }
 const text=(x,y,value,size=26,fill='#253a3b')=>`<text x="${x}" y="${y}" font-family="Arial,sans-serif" font-size="${size}" fill="${fill}">${esc(value)}</text>`;
 async function exportLayout() {
-  const width=1320,height=1020,layers=[];
-  layers.push({input:Buffer.from(`<svg width="${width}" height="${height}">${text(40,56,'Multiply! — component layout',36)}${text(66,120,'Finished board',28)}${text(704,120,'With the top removed',28)}${text(40,930,'Provisional case: 180 × 230 × 26 mm · 2.4-inch display shown',26)}${text(40,976,'Exact clearances and mounting holes still need checking.',24,'#5c706e')}</svg>`),left:0,top:0});
+  const width=1320,height=1050,layers=[];
+  layers.push({input:Buffer.from(`<svg width="${width}" height="${height}">${text(40,56,'Multiply! — component layout',36)}${text(66,120,'Finished board',28)}${text(704,120,'Top shell removed',28)}${text(40,962,'Concept: 180 × 230 mm · raised display band · 2-inch IPS display · 12 mm switches',26)}${text(40,1006,'Grey dots: PCB screws into the case posts · batteries under the PCB, back left',22,'#5c706e')}</svg>`),left:0,top:0});
   for(const [view,left] of [['finished',34],['inside',672]]) {
     const d=diagram(view);
     layers.push({input:await sharp(Buffer.from(d.svg)).resize({width:610}).png().toBuffer(),left,top:150});
@@ -51,19 +51,19 @@ async function exportLayout() {
   await sharp({create:{width,height,channels:4,background:'#ffffff'}}).composite(layers).png().toFile(path.join(project,'board-layout.png'));
 }
 async function exportAssembly() {
-  const width=1280,height=1030,d=diagram('exploded');
+  const width=1280,height=1090,d=diagram('exploded');
   const labels=[
-    ['1  Printed keycaps','81 caps, with retaining flanges','and small pushers underneath.'],
-    ['2  Top / guide plate','Keeps caps aligned and captive;','has an opening for the display.'],
-    ['3  Display + Pico H','Share the rear band. Pico USB','faces the back of the enclosure.'],
-    ['4  Custom matrix PCB','Holds the 81 tactile switches,','Pico sockets and display header.'],
-    ['5  Bottom shell','Supports the PCB on pillars;','screws hold the assembly together.']
+    ['1  Printed keycaps','81 caps that push onto the switch stems;','a lip under the top shell keeps them in.'],
+    ['2  Top shell','81 holes for the caps, and a raised','display band with a clear window.'],
+    ['3  Display','2-inch IPS screen, fixed under the window;','its cable plugs into the PCB.'],
+    ['4  PCB + Pico H','81 × 12 mm switches, Pico socket, display','header, diode and battery pads.'],
+    ['5  Bottom shell + batteries','Posts for the PCB screws, 3 × AA holder over','the hatch, on/off switch and USB at the back.']
   ];
   let copy=text(40,56,'Multiply! — how the layers fit',36);
-  labels.forEach(([title,line1,line2],i)=>{const y=180+i*145;copy+=text(735,y,title,28)+text(735,y+40,line1,24,'#5c706e')+text(735,y+72,line2,24,'#5c706e');});
-  copy+=text(40,975,'Concept sketch · layers separated for clarity · supports and holes illustrative',25,'#5c706e');
+  labels.forEach(([title,line1,line2],i)=>{const y=190+i*150;copy+=text(735,y,title,28)+text(735,y+38,line1,23,'#5c706e')+text(735,y+68,line2,23,'#5c706e');});
+  copy+=text(40,1055,'Concept sketch · layers separated for clarity · supports and holes illustrative',25,'#5c706e');
   await sharp({create:{width,height,channels:4,background:'#ffffff'}}).composite([
-    {input:await sharp(Buffer.from(d.svg)).resize({width:690}).png().toBuffer(),left:16,top:110},
+    {input:await sharp(Buffer.from(d.svg)).resize({width:690}).png().toBuffer(),left:16,top:100},
     {input:Buffer.from(`<svg width="${width}" height="${height}">${copy}</svg>`),left:0,top:0}
   ]).png().toFile(path.join(project,'board-assembly.png'));
 }

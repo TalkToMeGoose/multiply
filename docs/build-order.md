@@ -1,50 +1,51 @@
 # Build order and dependencies
 
-Updated **2026-10-18**. Current direction: one complete device with disposable AA battery power, PCB design with AI assistance, flexible but controlled spending. The separate 3 × 3 device remains skipped. Follow the [power plan](power.md) alongside this sequence.
+Updated **2026-10-30**. One complete device: AA power, a custom PCB designed with AI assistance, 12 mm switches with push-on caps, and a 2-inch IPS screen. The separate 3 × 3 device stays skipped. Breadboard bench tests with the purchased parts come first; all parts go into the final build.
 
-The housing is usually called the **enclosure**. Its rough design starts early; its final printing comes late. The PCB, button guides, mounting points, and enclosure must be designed together.
+For the same sequence in plain, beginner-sized steps, use the [step-by-step guide](step-by-step.md). This page shows how the stages depend on each other.
 
-## Sequence
+## Stages
 
-| Stage | Work and result | Dependency / spending |
+| Stage | Work | Needs first |
 | --- | --- | --- |
-| 1. Desk planning | Select exact switch, display and Pico variants; sketch the full front layout. Start the first-row schematic and expand the circuit once understood. Check printer access and rough board-manufacturing cost. | These tasks can run together. Dimensions remain provisional; no PCB order. |
-| 2. Buy the final components | Obtain the selected modules, switches and needed sockets/connectors in coordinated orders. | Review the component budget first. Physical parts are needed for final footprint and fit verification. |
-| 3. Verify actual parts and the button mechanism | Measure terminal positions, module outlines, heights, mounting holes, and the actual USB plug/cable. Identify switch contact pairs. Run the actual display and check text/colors. Print one cap/guide section to check travel, return, and corner pressing. | Uses final hardware. This establishes key pitch and the vertical stack before the PCB layout is fixed. |
-| 4. Design PCB placement and enclosure together | Place the switches, Pico/socket and display relative to the enclosure. Agree board outline, mounting holes, supports, key-guide positions, screen window, and connector clearances. | Requires verified parts and a workable cap mechanism. Share the same dimensions and coordinates between PCB and CAD. |
-| 5. Finish and order the PCB | Route the copper; run electrical/design-rule checks; inspect 1:1 footprint/layout prints and manufacturing files. Obtain the actual complete batch quote, including delivery/tax, and update the total device budget before ordering. | Mechanical interfaces must be agreed first. A paper/3D fit check and design checks do not replace later physical testing. |
-| 6. While the PCB is manufactured | Develop and check equation/array formatting, parity, debounce logic and the display driver. Prepare labels and finish the printed shell artwork using the agreed interfaces. | Runs in parallel with fabrication. Hold the large enclosure print until the received board has been checked. |
-| 7. Receive, assemble, and finish | Inspect the bare PCB against the layout and mounting dimensions. Solder/check the electronics progressively, then verify the complete matrix and screen. Adjust enclosure CAD if needed, print the full enclosure/cap set, apply labels, assemble, and test the complete device. | Physical board fit and working electronics precede the final large prints. Final checks include cap behavior and reading comfort in the assembled device. |
+| 1. Order | Check tools and printer access. Place the BerryBase and Welectron orders from the [order list](order-list.md). | Nothing. |
+| 2. Bench test | Install CircuitPython. Run the display on a breadboard and check the big equation and colours. Wire four keys as a 2 × 2 matrix and test the scanning. Measure the current draw. | The parts. |
+| 3. Measure and test caps | Measure the switch (including its stem), display, Pico in its socket, battery holder and toggle switch. Print a few test caps and a small piece of top shell; pick the socket size and cap size. | The parts. Can run alongside stage 2. |
+| 4. Schematic | Draw the circuit in KiCad: one row first, then the full matrix, the Pico socket, display header, power input and diode. | Stage 2 (the pin assignment is proven). |
+| 5. PCB and case layout together | Place the switches, Pico socket, display header, power parts and screw holes. Draw the case outline using the same coordinates. Get a first PCB quote. | Stages 3 and 4. |
+| 6. Finish and order the PCB | Route, run the design-rule check, print 1:1 on paper and push the real parts through. Get the final quote and update the budget. Order. | Stage 5. |
+| 7. While the PCB ships | Write the full firmware on the breadboard setup. Finish the case design. Print the caps. Prepare the labels. | Stage 6. |
+| 8. Assemble | Inspect the bare board. Solder the Pico socket, display header and power parts first, then the switches row by row, checking each row. Push on the caps. | The PCB has arrived. |
+| 9. Case and finish | Print the case (plain first is fine), assemble, and run the acceptance checks in the [specification](specification.md). Decoration can be a later reprint. | Stage 8 working. |
 
 ## Dependency map
 
 ```mermaid
 flowchart TD
-    A[Exact component choices and rough front layout] --> B[Buy and measure final parts]
-    A --> C[Draw and review the schematic]
-    B --> D[Check display and one cap mechanism]
-    C --> E[PCB placement and enclosure CAD together]
+    A[Order parts] --> B[Bench test: display, 4 keys, current]
+    A --> C[Measure parts + test caps]
+    B --> D[Schematic]
+    C --> E[PCB + case layout together]
     D --> E
-    E --> F[Route, check, quote and order PCB]
-    F --> G[Inspect, assemble and test received PCB]
-    F --> H[Firmware and label preparation]
-    H --> G
-    G --> I[Final enclosure prints and complete assembly]
+    E --> F[Check, quote, order PCB]
+    F --> G[Firmware, caps, labels]
+    F --> H[Assemble and test the PCB]
+    G --> H
+    H --> I[Print case, assemble, final checks]
 ```
 
-## Dimensions to agree before PCB fabrication
+## Dimensions to fix before ordering the PCB
 
-- Key-center pitch, matrix orientation, and the switch footprint/contact mapping.
-- Relative positions of the board, cap guides, key openings and mechanical travel stops.
-- PCB outline and mounting-hole coordinates, fastener clearances, and support locations that limit board flex.
-- Controller/socket orientation and height, with a real route for the USB plug and cable.
-- Battery holder, insulation, retention and underside hatch; regulator mounting, rear slide switch and power connector locations. Verify reverse-polarity/current protection, low-voltage stop, startup, off-state current and programming-USB isolation before PCB release.
-- Display orientation, active window, module supports, and space for its cable/connector.
-- PCB thickness and the height of each supporting layer in the enclosure.
-- Base tilt, if selected, along with front/rear case heights, board/guide parallelism and clearance for the USB cable at the rear.
+- Key pitch (18 mm), matrix orientation, and the 12 mm switch footprint (legs 5.0 × 12.5 mm) with its contact pairs.
+- PCB outline, M3 screw holes into the case posts (two at the back, under the display band), and support points under the middle of the board.
+- Top-shell holes lined up over the switches, with a little clearance around the caps and room for the caps' lips underneath.
+- Pico socket position and height, with a straight path from the micro-USB port to the rear opening.
+- Right-angle display header beside the display, under the display band, with room for the flat plugs to point sideways. Also the cable route, and where the connector clip sits.
+- Power: battery lead and switch wire pads, the diode (DO-41 footprint), an optional fuse footprint, and room for the battery holder and hatch underneath.
+- Front and rear case heights and the display band's height, from the measured Pico and display stack.
 
-Outer corner radii, label artwork, and other details that do not affect those interfaces can be refined later. Any later change to a mounting or component position must be checked against both the PCB and enclosure files.
+Corner radii, label artwork and decoration can change later without touching the PCB. Any change to a mounting hole or part position must be checked in both the PCB and the case files.
 
 ## Current next step
 
-Use the current Elecrow display and KHT66PV43 switch recommendations, plus the battery/power-module candidates in the [order list](order-list.md). Select the rear power switch/wiring, sketch full placement including the AA holder, hatch and regulator, and review the power circuit alongside the first-row matrix schematic. Settle the proposed tilt and printed shell artwork with the same dimensions. These tasks unlock the coordinated component purchase and physical measurements. No component or manufacturing order has been placed.
+Check tools and printer access, then place the two orders in the [order list](order-list.md). The screen was low on stock on 30 October. Nothing has been ordered yet.

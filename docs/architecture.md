@@ -1,112 +1,160 @@
-# Preliminary architecture
+# Architecture
 
-Status: technical proposals from 2026-10-08, process updated 2026-10-17. The separate prototype remains skipped. PCB design with AI assistance is now the preferred route to investigate, with flexible but controlled spending; follow the [PCB learning plan](pcb-learning-plan.md). The earlier hand-wired budget is a comparison baseline. Dimensions identified as estimates are design allowances, not manufacturing data.
+Updated **2026-10-30**. Technical proposals first written on 2026-10-08.
 
-## Recommended electronics
+**Changes on 29 October:**
+- Batteries feed the Pico directly through a diode, with no booster.
+- Locked display connection.
+- New firmware behaviours: power-up sign, idle sleep, two-key rule, low-battery stop.
+- A raised display band at the back. Drawing the side cutaway showed the Pico and display don't fit under a flat top.
+
+**Changes on 30 October, to simplify:**
+- The dot array is dropped, so the screen shows just a big equation.
+- The screen is now the 2-inch IPS Waveshare 17344.
+- The 6 mm switches with precision guided caps are replaced by 12 mm switches whose stems carry push-on caps, so there's no guide plate.
+
+The separate 3 × 3 prototype stays skipped. Dimensions marked as estimates are design allowances, not manufacturing data. For the order of work, see the [step-by-step guide](step-by-step.md).
+
+Pictures: [side cutaway](../board-pcb-mounting.png), [layers](../board-assembly.png), [layout](../board-layout.png), [tilt](../board-tilt-mockup.png), [screen and decoration](../board-array-decoration-mockup.png).
+
+## Electronics overview
 
 ```mermaid
 flowchart LR
-    BAT[3 alkaline AAs] --> SW[On/off switch]
-    SW --> PROTECT[Polarity and current protection]
-    PROTECT --> POWER[5 V regulator]
-    POWER -->|Reviewed supply isolation| MCU[Pico H]
-    POWER -->|Supply to verify| LCD[Horizontal color TFT]
-    MATRIX[9 rows × 9 columns of switches] -->|18 GPIO| MCU
-    MCU -->|3.3 V SPI plus control signals| LCD
+    BAT[3 × AA] --> SW[Toggle switch]
+    SW --> D[Diode]
+    D --> MCU[Pico H, VSYS]
+    MCU -->|3V3 OUT| LCD[2-inch IPS display]
+    MATRIX[9 × 9 key matrix] -->|18 GPIO| MCU
+    MCU -->|SPI + control, 6 GPIO| LCD
 ```
 
-Use a **Pico H and a 2.4-inch rectangular color SPI display**. The current recommendation is Elecrow DLS22024B-NT (Ohne Touch) from BerryBase; it consolidates the component order and replaces Waveshare 18366 as the purchasing default. The user accepted the equation-plus-dot-array mockup. The Pico has enough connections for the whole board; GPIO expanders and a second controller add no useful benefit. Bench checks use final parts during assembly. See the [current order list](order-list.md), checked 2026-10-18.
+A **Pico H** in a socket on the custom PCB reads the 81 keys and drives a **2-inch colour IPS display**. The Pico has enough pins for the whole board, so no expanders or second controller are needed. See the [order list](order-list.md) and [power plan](power.md).
 
-### Component shortlist
+### Components
 
-| Component | Verified information | Assessment / unresolved detail |
+| Component | Key facts | Status |
 | --- | --- | --- |
-| Raspberry Pi Pico H, RP2040 | 26 exposed GPIO, two SPI controllers, USB; header-equipped version available | Recommended: sufficient for a few text labels and matrix scanning. Pico board envelope about 51 × 21 mm; connector/header height and installation space still need measurement. [Raspberry Pi documentation](https://www.raspberrypi.com/documentation/microcontrollers/pico-series.html), [Pico H listing](https://www.berrybase.de/raspberry-pi-pico-rp2040-mikrocontroller-board-mit-headern) |
-| Pico 2 with headers, RP2350 | 26 GPIO, 520 kB RAM, 4 MB flash; 51 × 21 mm listed | Acceptable alternative for €1 extra. More memory is optional for this task. Use pull-up matrix scanning; check the selected firmware's RP2350 notes. [Official documentation](https://www.raspberrypi.com/documentation/microcontrollers/pico-series.html), [listing](https://www.berrybase.de/raspberry-pi-pico-2-rp2350-mikrocontroller-board-mit-headern) |
-| Waveshare 17344, 2-inch IPS, ST7789 family | 240 × 320 pixels; SPI; board 58 × 35 mm; active area 40.80 × 30.60 mm in landscape; supplied 8-wire cable | Earlier budget option, superseded by the selected larger display direction. [Manufacturer](https://www.waveshare.com/product/displays/lcd-oled/2inch-lcd-module.htm) |
-| Elecrow DLS22024B-NT, 2.4-inch TFT, ILI9341, no touch | 320 × 240 pixels in landscape; SPI; board 77.18 × 42.72 mm; active area 48.96 × 36.72 mm; 3.3–5 V supply, 3.3 V logic | Current purchasing recommendation, €7.50 at BerryBase; add separate 20 cm female–female jumper cable (€1.80). Verify the actual pin header, mounting holes, backlight/power circuit and desk viewing angle. [Listing](https://www.berrybase.de/elecrow-2-4-zoll-tft-lcd-modul-320x240-pixel-spi-ili9341-tf-slot-microsd-arduino-stm32-3-3-5v), [manufacturer pinout/specifications](https://elecrow.com/wiki/2.4_inch_320x240_SPI_Serial_TFT_LCD_Module_Display_With_Driver_IC_ILI9341With_Touch_Function.html) |
-| Waveshare 18366, 2.4-inch TFT, ILI9341 | 240 × 320 pixels; SPI; board 70.50 × 43.30 mm; active area 48.96 × 36.72 mm in landscape | Earlier implementation target, now fallback. Its supplied PH2.0 cable and mounting layout differ from Elecrow; do not transfer footprints or pin order. [Listing/specifications](https://www.welectron.com/Waveshare-18366-24inch-LCD-Module) |
-| Waveshare 23822, 1.9-inch IPS, ST7789V2 | 170 × 320 pixels; board 51.2 × 27.3 mm; landscape active area 42.72 × 22.70 mm | Useful narrow shape, but German price/stock not verified. No clear saving over the 2-inch module, so keep as a reserve. [Manufacturer](https://www.waveshare.com/product/displays/lcd-oled/1.9inch-lcd-module.htm) |
-| BerryBase KHT66PV43, normally-open through-hole switch | Body 6 × 6 mm; PCB-to-actuator height 4.3 mm; 1.6 N nominal force; terminal pitch 4.5 × 6.5 mm listed | Recommended sample. Full drawing, travel, lifetime, and batch consistency remain unverified. Check the actual part and contact pairs before mechanical design. [Product specifications](https://www.berrybase.de/kurzhubtaster-vertikale-printmontage-6x6mm-h-4-3mm) |
-| Reichelt TASTER 3301 | 6 × 6 × 4.3 mm; 1.6 N; 0.25 mm travel listed | More expensive documented fallback. Its linked APEM family drawing is useful, but must not be assumed to describe the BerryBase part. [Product](https://www.reichelt.de/de/de/shop/produkt/kurzhubtaster_6x6mm_hoehe_4_3mm_12v_vertikal-27892), [linked family datasheet](https://cdn-reichelt.de/documents/datenblatt/C200/PHAP33_DB_EN.pdf) |
+| Raspberry Pi Pico H, RP2040 | 26 usable GPIO, two SPI controllers, USB, built-in 1.8–5.5 V input regulator. Board about 51 × 21 mm. | **Chosen.** [Documentation](https://www.raspberrypi.com/documentation/microcontrollers/pico-series.html), [listing](https://www.berrybase.de/raspberry-pi-pico-rp2040-mikrocontroller-board-mit-headern) |
+| Pico 2 H, RP2350 | Same size and pinout, more memory, €1 more. | Acceptable alternative. Use pull-up matrix scanning on it. [Listing](https://www.berrybase.de/raspberry-pi-pico-2-rp2350-mikrocontroller-board-mit-headern) |
+| **Waveshare 17344**, 2-inch IPS, ST7789V | 320 × 240 in landscape. Active area 40.8 × 30.6 mm, board 58 × 35 mm. Runs on 3.3 V or 5 V, and **supply and signal voltage must match**. 8-pin PH2.0 socket plus holes for a pin header. Supplied with an 8-wire cable. IPS, so colours stay true at an angle. | **Chosen 30 October.** €10.90 at Welectron, low stock. Measure the mounting holes and connector position on the real part. [Listing](https://www.welectron.com/Waveshare-17344-2inch-LCD-Module), [wiki](https://www.waveshare.com/wiki/2inch_LCD_Module) |
+| Waveshare 18366, 2.4-inch TFT, ILI9341 | Same pins and supply rule, larger board (70.5 × 43.3 mm), TFT panel whose colours fade at an angle. | Fallback if the 17344 sells out (needs the `adafruit_ili9341` driver instead). [Listing](https://www.welectron.com/Waveshare-18366-24inch-LCD-Module) |
+| **BerryBase KHT1212PV73** tactile switch | 12 × 12 mm body, button 7.3 mm above the PCB, square stem made to carry a cap, 2.5 N, legs 5.0 × 12.5 mm. Rated 50 mA at 12 V, plenty for logic signals. | **Chosen 30 October.** €0.35. Measure the stem on arrival before drawing the caps' socket. [Listing](https://www.berrybase.de/kurzhubtaster-printmontage-vertikale-montage-12x12mm-h-7-30mm) |
+| BerryBase KHT66PV43, 6 × 6 mm | Cheaper (€0.13) but only 4.3 mm tall with a tiny button, so caps need a precision guide plate. | Dropped 30 October; possible only if the budget matters more than simplicity. |
 
-Avoid buying a bare LCD panel, a touch version, a Linux Raspberry Pi display HAT, or a Pico plug-on display that occupies GPIO needed for the matrix. Match the exact module SKU, connector, and cable contents.
+Avoid touch versions, bare LCD panels, Raspberry Pi display HATs, and Pico plug-on displays (they use the pins the matrix needs).
 
-## Matrix and pin budget
+## Matrix and pins
 
-Each switch closes one row-to-column connection. Nine rows plus nine columns use **18 GPIO**. The display needs clock, MOSI/DIN, CS, DC, reset, and backlight control: **6 GPIO**. Total **24 of 26**, leaving two spare; display readback/MISO is unnecessary.
+Each key connects one row wire to one column wire when pressed. Nine rows and nine columns use **18 GPIO**. The display needs **6 GPIO** (clock, data, chip select, data/command, reset, backlight). That makes **24 of 26**, with GP27 and GP28 spare. The display's MISO line isn't needed.
 
-Use 3.3 V logic and a shared ground. The Elecrow display signals used here are `VCC`, `GND`, `CS`, `RESET`, `DC/RS`, `SDI(MOSI)`, `SCK`, and `LED`. `SDO(MISO)`, touch and SD-card connections are unnecessary. The listing specifies 3.3–5 V supply and 3.3 V logic; the proposed regulated power-module output is the candidate VCC supply, subject to actual regulator/backlight schematic and current checks. A USB VBUS-only supply would fail when running from battery. Never power the display from a GPIO or apply 5 V to Pico signal pins; the LED pin's current/control requirements remain unverified. The previous Waveshare PH2.0 connector and cable are not part of this module; use the separate female–female cable and reserve space for its header. [Elecrow pinout/specifications](https://elecrow.com/wiki/2.4_inch_320x240_SPI_Serial_TFT_LCD_Module_Display_With_Driver_IC_ILI9341With_Touch_Function.html)
+**Starting pin assignment** (adjust during PCB layout if routing is easier another way, and check against the [official pinout](https://datasheets.raspberrypi.com/pico/Pico-R3-A4-Pinout.pdf)):
 
-Firmware scanning must drive only the selected row low and leave other rows as inputs with pull-ups. This avoids strong high/low output contention if two keys are held. A diode-free matrix can still ghost with three keys at corners of a rectangle: software cannot reconstruct the intended simultaneous keys. Reject multi-key patterns and wait for full release. Add per-key diodes only if later testing shows overlapping presses must be supported; that adds 81 parts and soldering.
+| Function | GPIO | Pico pins |
+| --- | --- | --- |
+| Rows R1–R9 (first factor 1–9) | GP0–GP8 | Left side, pins 1–11 |
+| Columns C1–C7 (second factor 1–7) | GP9–GP15 | Left side, pins 12–20 |
+| Columns C8, C9 | GP22, GP26 | Right side, pins 29, 31 |
+| Display DC | GP16 | Pin 21 |
+| Display CS | GP17 | Pin 22 |
+| Display CLK (clock) | GP18 | Pin 24 |
+| Display DIN (MOSI) | GP19 | Pin 25 |
+| Display RST | GP20 | Pin 26 |
+| Display BL (backlight) | GP21 | Pin 27 |
+| Display VCC | 3V3 OUT | Pin 36 |
+| Battery in (through the diode) | VSYS | Pin 39 |
+| Ground | GND | Any GND pin |
 
-Four-leg tactile switches usually expose two internally common pairs, not four independent contacts. Confirm pairs with an unpowered continuity test; connecting a row and column to the same common pair makes a permanently closed key.
+GP16–GP19 are the Pico's SPI0 pins, so the display uses hardware SPI. Battery voltage is read internally (`board.VOLTAGE_MONITOR`) and doesn't use an exposed pin.
 
-Final GPIO and physical header-pin assignments follow the selected board and SPI pinout. This document establishes capacity, not a wiring diagram.
+**Backlight pin:** Waveshare's own examples drive BL straight from a Raspberry Pi GPIO, which suggests BL is a control input with its own transistor on the module. Confirm on the bench: the current into BL should be a few mA at most. If it is much more, add a small transistor.
 
-## Disposable AA power and on/off
+**Switch contacts:** each four-leg switch has two pairs of legs that are always connected inside. Find the pairs with the multimeter's beep test. Connecting a row and a column to the same pair makes a key that is permanently "pressed".
 
-**Updated 2026-10-18:** the user chose disposable AAs, superseding USB-only and LiPo charging proposals. Engineering default: three alkaline AAs, BH-331-3A holder, POL4941 5 V boost regulator and NIN-S22L rear latching slide switch. These candidates total €7.10 before cells, protection/isolation and wiring. See the [power plan](power.md) for sources, limitations and the complete cost boundary.
+**No diodes per key.** Scan with the selected row driven low and the other rows left as inputs with pull-ups. Without diodes, a false "ghost" key can only appear when three or more keys are held. With one or two keys held, the firmware always knows exactly which ones they are.
 
-Normal use is cable-free. Replace cells through a screw-fastened underside hatch; there is no charging circuit or charging socket. Place the switch before the regulator so it disconnects both Pico and LCD in battery operation. Keep Pico micro-USB accessible for programming/service. Firmware starts blank until a valid keypress, with the same simple learning interface.
+## Display connection
 
-Review reverse-polarity/current protection, a suitable low-voltage stop, display supply/backlight requirements, startup with partly used cells and isolated Pico VSYS/USB supply paths before PCB fabrication. The regulator lacks reverse-polarity and short-circuit protection and needs 2.7 V to start. USB must not backfeed it or the disposable cells; Pico USB can power the controller with the battery switch off. These are circuit requirements, not released wiring instructions. [Pololu documentation](https://www.pololu.com/product/4941), [Pico datasheet](https://datasheets.raspberrypi.com/pico/pico-datasheet.pdf).
+The supplied cable latches into the display's PH2.0 socket. Its other end is eight separate female jumper plugs, which go onto an **8-pin right-angle male header on the PCB**, beside the display under the band. Right-angle, because the plugs then lie flat at about 5 mm tall; on a straight header they would stand about 17 mm, more than the 14 mm of room under the band. Single jumper plugs work loose when a device gets carried and dropped, so:
+- glue or tape the eight plugs into one block, so they act like a single connector;
+- mark pin 1 on the block and on the PCB;
+- hold the block down with a printed clip or the case, and clip the cable along the way.
 
-## Display and firmware
+The display screws to bosses under the band's window, behind a clear plastic sheet.
 
-Recommend **CircuitPython** with `keypad.KeyMatrix`, `displayio`/`fourwire`, `adafruit_ili9341`, and `adafruit_display_text` for the current 2.4-inch module target. The earlier 2-inch option used `adafruit_st7789`. These drivers exist, but the exact module's rotation, RGB/BGR order, inversion, and offsets still need bench validation. Record the stable CircuitPython release and matching library-bundle versions at implementation. [Pico firmware/support](https://circuitpython.org/board/raspberry_pi_pico/), [ST7789 driver](https://docs.circuitpython.org/projects/st7789/en/latest/), [ILI9341 driver](https://docs.circuitpython.org/projects/ili9341/en/latest/)
+## Power
 
-`KeyMatrix` provides native scanning and debounce. Its current implementation returns inactive rows to input mode; verify that behavior in the release used. Start with an approximately 5 ms scan interval and a debounce threshold around four samples, then tune to measured behavior. Drain pending events before evaluating the held-key set; allow an equation only for a stable singleton pattern. Use `columns_to_anodes=True` for pull-up/active-low scanning, even without diodes. The API documents an RP2350 pull-down limitation, so use the same pull-up approach on either Pico generation. [API](https://docs.circuitpython.org/en/latest/shared-bindings/keypad/index.html), [implementation](https://github.com/adafruit/circuitpython/blob/main/shared-module/keypad/KeyMatrix.c)
+See the [power plan](power.md). In short: 3 × AA → toggle switch → 1N4001 diode → Pico VSYS. The display runs from the Pico's 3V3 OUT pin. USB can stay connected while the batteries are in. There is no booster module, charger or charging socket.
 
-Represent the equation as five tokens: factor, ` × `, factor, ` = `, product. Give each number token one parity-based color and measure token widths to center the complete line. Allocate the labels once and update them together. Add a small neutral dot array below: first-factor rows, second-factor columns, fixed pitch and dot size, with room for 9 × 9. The mockup uses approximately 1.9 mm dots on 2.6 mm centers; those are layout estimates. Reuse a small bitmap/tile or allocated shapes instead of requiring a full-screen 16-bit framebuffer. Supply a small bitmap font containing digits, space, `×`, and `=`; check font licensing and the actual multiplication glyph.
+## Firmware
 
-A 320-pixel landscape line is ample in principle: a ten-character equation at an estimated 20-pixel average advance uses about 200 pixels. Aim initially for 28–36-pixel-tall glyphs, roughly 3.6–4.6 mm on the 2-inch screen. These are calculated layout estimates, not a legibility test. The physical display size and viewing angle matter more than adding resolution.
+**CircuitPython**, with `keypad.KeyMatrix`, `displayio`/`fourwire`, `adafruit_st7789` and `adafruit_display_text`. The module's rotation, colour order and inversion need checking on the real screen. Record the CircuitPython and library-bundle versions you use. [Pico support](https://circuitpython.org/board/raspberry_pi_pico/), [ST7789 driver](https://docs.circuitpython.org/projects/st7789/en/latest/), [keypad API](https://docs.circuitpython.org/en/latest/shared-bindings/keypad/index.html)
 
-MicroPython remains a reasonable fallback if the chosen module works better with a tested vendor driver. C/C++ is unnecessary unless measured performance or library reliability demands it. The device operates offline with one small program.
+- **Scanning:** `KeyMatrix` handles scanning and debounce. Start with a scan interval of about 5 ms and tune it. Use `columns_to_anodes=True` for pull-up scanning, on either Pico model.
+- **Which key wins:** show the most recently pressed key while one or two keys are held. If three or more are held, ignore new presses until no more than two are held, because one of them could be a ghost. A held key never repeats.
+- **Equation:** big, on two lines: `6 × 7` on top and `= 42` underneath. Each number is coloured by whether it is even or odd; `×` and `=` are light grey. With 120 pixels per line, the digits can be roughly 1 cm tall. Create the labels once and update them together.
+- **No dot array** (dropped 30 October). It can be added back later in software if wanted, with no hardware change.
+- **Font:** a large bitmap font with digits, space, `×` and `=`. Check its licence and that the `×` really is a multiplication sign.
+- **Power-up:** show a faint grey `? × ?` / `= ?`, so it's obvious the device is on.
+- **Idle sleep:** after about 5 minutes without a press, turn the backlight off. The next press wakes the screen and shows that key's equation straight away.
+- **Low battery:** read `board.VOLTAGE_MONITOR`. Below the calibrated threshold (about 1.0 V per cell), show an empty-battery symbol, turn the backlight off and stop. Skip this while `board.VBUS_SENSE` shows USB is connected.
 
-## Printed caps and enclosure
+MicroPython is a fallback if a driver misbehaves. C/C++ isn't needed.
 
-Use individual sliding caps with a broad finger surface and a central pusher. The enclosure guides each cap; the switch is responsible only for the click and return force.
+## Keys
+
+Each key is a **12 × 12 mm tactile switch with a printed cap pushed onto its stem**. The stem is made to carry a cap, so the switch keeps the cap straight and takes the force of a press. No guide plate or fine tuning is needed.
 
 ```text
-       label under clear film
-       ┌─────────────┐
-       │  cap face   │  ← off-white, approximately 15 mm square
-guide  │             │  guide
-───────┤             ├───────  teal top plate
-       └─┐         ┌─┘  ← captive flange below plate
-         └────┬────┘
-           pusher
-             ↓
-       tactile actuator
-       [ switch body ]  ← rigid carrier or supported PCB
-       ───────────────
+              label
+         ┌─────────────┐
+         │  cap face   │   ← off-white, about 15 mm square
+  ═══════╡             ╞═══════   top shell (holes with room to spare)
+       ┌─┘   ┌─────┐   └─┐   ← lip under the shell: cap can't be pulled out
+       └─┐   │stem │   ┌─┘
+         │   │     │   │      socket in the cap grips the stem
+      [══╧═══╧═════╧═══╧══]   12 × 12 mm switch
+  ═══════════════════════════   PCB
 ```
 
-The flange prevents a cap being pulled out; a skirt or guide rails reduce tilt and rubbing. Load from hard pressing must reach a mechanical stop through the housing, with the switch body firmly supported below. Add clearance around switch legs and wiring. Do not glue a wide cap to the tiny round actuator and expect it to guide the movement.
+- **Fit on the stem:** the cap's socket grips the stem by friction. Measure the real stem and print a few test caps with slightly different socket sizes until one pushes on firmly.
+- **Can't be pulled out:** a small lip at the bottom of each cap sits under the top shell, with a millimetre or so of room. Push the caps on before fitting the top shell.
+- **Hard presses** go into the switch, which is designed for that, like any keypad.
+- **The top shell's holes** only need a little clearance around the caps. If a cap rubs, enlarge the hole; nothing else depends on it.
+- **Support:** put pillars from the bottom shell under the middle of the PCB as well as at its edges, so the board doesn't flex under presses.
 
-Short travel is the main risk. The fallback switch lists 0.25 mm travel; the proposed cheaper switch's travel is unverified. Printed tolerances can be comparable to that movement. Test guide clearance, pusher length, shims, and stop height on one key before printing nine. Neither a permitted overtravel nor a safe hard-press force has been established for the chosen switch. Adjust stops using the actual sample rather than adopting a nominal travel value as a design limit. The switch's own spring should return a light cap, but corner pressing and guide friction must be tested.
+The cap test is small: print a few caps, push them onto real switches, and press at the middle and corners. If wide caps wobble too much, make them a little smaller (13–14 mm). Do it before designing the PCB, so the pitch and footprint are settled.
 
-Use ordinary PLA for the first rigid parts; select final material from actual fit and robustness results. Avoid printed flexure springs at this stage. Screw-open top and bottom parts and a replaceable carrier are simpler to tune and repair than glued assemblies. Support a full PCB at several points to limit flex. Keep the Pico's USB socket close to the rear edge with room for the actual plug; secure the board so cable force is carried by the enclosure.
+Use ordinary PLA. Keep everything screw-assembled, with no glue.
 
-### Provisional size
+## Case and size
 
-The accepted concept uses the 2.4-inch equation/array display and printed-in shell decoration. A gentle rear-up tilt is now proposed: start with 5 degrees, using a hollow wedge-shaped lower shell and non-slip feet. Keep the guide plate and PCB parallel, with uniform switch-to-cap geometry. Across a 230 mm top, this adds approximately `230 × sin(5°) = 20 mm` rear elevation; the earlier 26 mm thickness sketch would become approximately 26 mm at the front and 46 mm at the rear. These are design illustrations, not measured stack clearances or an agreed tilt angle. Check reach and actual display viewing angle before fixing the base.
+- **Pitch:** 18 mm between key centres, 15 mm cap faces. Grid span `8 × 18 + 15 = 159 mm`.
+- **Outline:** about 10 mm side margins, a 10 mm bottom margin, and a 55 mm band at the top for the display and Pico. Overall about **180 × 225–235 mm**.
+- **5° wedge with a raised display band.** The key surface sits about 8 mm above the PCB. The Pico in its socket stands about 12.5 mm tall, including its USB plug, and the display needs room for its connector.
+  - So the back 55 mm of the top shell is a raised band, about 8 mm higher than the keys. The IPS screen doesn't need an angle, so the band follows the same 5° slope.
+  - The battery holder fits under the PCB at the back, where the wedge leaves the most room.
+  - Rough heights: about 21 mm at the front and about 49 mm at the back. Check them against your measured stack.
+  - See the [side cutaway](../board-pcb-mounting.png).
+- **PCB mounting:** M3 screws through the PCB into posts in the bottom shell, before the top shell goes on. Add pillars under the middle of the board, and put two of the screw holes at the back, under the display band.
+- **Printer:** a 180 × 235 mm part, rotated, fits a Prusa MK4's 250 × 210 mm bed. Confirm on the actual printer and slicer.
+- **Screen window:** cover the display with a piece of clear plastic sheet set into the window, so a poke can't crack the glass.
+- **USB opening:** put a hole in the back wall in line with the Pico's micro-USB port. You can then update the firmware without opening the case, and run it from a charger when the batteries are flat.
+- **Back wall:** toggle switch hole (measure the switch thread first).
+- **Underside:** screw-fastened battery hatch at the back.
 
-Integrate decorative relief or inlays into the shell CAD, away from moving caps, screw access and the display opening. Select the artwork, print orientation and feasible color process together; the earlier sticker mockup illustrates appearance only. Keep the artwork editable independently of component/mounting geometry.
+**Decoration:** keep the artwork in its own part of the shell design, away from the caps, screws and screen window. Printing the top shell face down, there are two single-printer options:
+- engrave the artwork into the surface (one colour);
+- cut it through the first few layers and change filament, so the second colour shows through.
 
-- Start with **18 mm key-center pitch and 15 mm cap faces**: grid face span `8 × 18 + 15 = 159 mm`.
-- Allow approximately 10 mm left/right margins, a 10 mm bottom margin, and a 55–65 mm display/electronics band above the grid, including the top margin. This gives `159 + 10 + (55 to 65) = 224 to 234 mm` overall height.
-- Expected complete envelope: **about 180 × 225–235 × 22–28 mm**. These remain estimates, especially thickness with headers and cables.
-- A 180 × 235 mm plate rotated to 235 × 180 mm leaves space on a Prusa MK4's verified **250 × 210 × 220 mm** build volume. Confirm the exact friend's printer, brim, and slicer placement. [Prusa's MK4 specifications](https://blog.prusa3d.com/announcing-original-prusa-mk4_76585/)
-- Increasing to 20 mm pitch with 17 mm caps yields a 177 mm grid face; adding borders and the display band can push the long dimension beyond 250 mm. Test finger comfort before locking pitch.
+Keys and electronics don't depend on the top shell, so it can be reprinted with decoration later.
 
 ## Labels
 
-| Method | Practical trade-off |
+| Method | Trade-off |
 | --- | --- |
-| Black print on white adhesive sheet, clear film over it | Recommended first: inexpensive, sharp small text, replaceable. Cut film and label inside the cap edge so neither rubs the guides. Check adhesion and wipe resistance on real prints. |
-| Recessed lettering with paint fill | One filament color, potentially durable; fine strokes and painting 81 unique faces take time. Test the real nozzle and font before choosing. |
-| Two-color printing | Can be sharp with the right settings; a stock MK4 does not by itself establish automatic multicolor capability. Manual layer changes need suitable geometry, while multi-material hardware must already be available. Do not buy it for labels. |
+| Black print on white adhesive label, clear film on top | **Default.** Cheap, sharp, replaceable. Keep label and film inside the cap edge. |
+| Text printed into the cap | **Worth trying.** Print the caps face down with the text cut through the first layers. Swap to black filament for a couple of layers, then back to off-white. Nothing can peel off, and all 81 caps fit on one MK4 bed (two filament swaps in total). Small text can close up, so test it on the trial caps. |
+| Engraved text filled with paint | One filament, durable, but painting 81 caps is slow. |
 
-Start with a roughly 12 mm square label area and 3–4 mm glyph height, subject to a paper print at 100% scale. Keep key labels neutral black; parity coloring belongs on the display. Repeatedly rubbing a film-covered sample is more useful than assuming a clear coating will be durable.
+Start with a label area of about 12 mm square and characters 3–4 mm tall. Check with a 100 % paper print against a real cap. Key labels stay black; colours belong on the screen.

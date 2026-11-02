@@ -1,46 +1,73 @@
 # Multiply!
 
-A simple, AA-battery-powered multiplication board for a child: 81 tactile keys and one color display showing the equation and a matching dot array.
+A simple, AA-battery-powered multiplication board for a child: 81 tactile keys and one colour display showing the equation in big digits.
 
-**Status: planning updated 18 October 2026.** The user has skipped the separate 3 × 3 prototype, is interested in designing a PCB with AI assistance, and has chosen disposable AA batteries. About €60 is a cost reference, not a hard ceiling; extra spending should have an explicit benefit and be checked against a real quote. Component choices and dimensions remain provisional.
+**Status: planning updated 30 October 2026. Nothing ordered yet.** First electronics project for the builder: a custom PCB designed with AI assistance, disposable AA batteries, and no separate prototype. About €60 is a cost reference, not a hard limit.
 
-## Recommended starting point
+## Start here
 
-- Raspberry Pi Pico H with headers, a 2.4-inch SPI display (current recommendation: Elecrow DLS22024B-NT from BerryBase), and 90 identical 6 × 6 × 4.3 mm through-hole switches: 81 fitted, nine spare. The user accepted the equation/array screen direction; actual viewing angle and fit still need checking. The [current order list](docs/order-list.md) consolidates the electronics into one shipment.
-- Investigate one through-hole PCB for the 9 × 9 switch matrix, with individually guided and retained caps. Hand-wiring remains a fallback.
-- KiCad for the schematic and PCB, CircuitPython for firmware, OpenSCAD for mechanics, and Python/SVG for labels.
-- Printed black labels under clear film on off-white caps. Teal enclosure with rounded corners and decoration made as part of the shell print. A rear power switch and underside battery hatch; no extra learning controls. A gentle 5-degree rear-up tilt is proposed, not yet agreed.
-- Disposable alkaline AAs in an internal holder with a voltage regulator; see the [power plan](docs/power.md). Three cells are the proposed default. Settle protection, supply isolation, startup and holder placement before ordering the PCB.
+**[Step-by-step guide](docs/step-by-step.md):** what to do, in order, from ordering parts to the finished board, with a check at the end of each step.
 
-Follow the [build order and dependencies](docs/build-order.md) and [PCB learning plan](docs/pcb-learning-plan.md). Design PCB placement and enclosure geometry together; final enclosure printing follows checks on the received board. The earlier [hand-wired spending plan](docs/budget-60.md) totals **€54.80** on its dated assumptions and remains a cost comparison, not a PCB-build quote. Shared filament, owned/borrowed tools remain assumptions; the historical USB-powered budget does not cover the current AA power system.
+## The design in brief
 
-## Planning documents
+- **Controller:** Raspberry Pi Pico H, plugged into a socket on a custom PCB.
+- **Screen:** Waveshare 17344, 2-inch colour IPS display, used in landscape. It shows just the equation, `6 × 7` over `= 42`, with even numbers blue and odd numbers orange.
+- **Keys:** 81 tactile switches (12 × 12 mm) in a 9 × 9 grid, 90 bought with 9 spare. Printed caps push onto the switch stems, and a lip under the top shell keeps them in.
+- **Power:** three AA cells, a toggle switch at the back, and one diode into the Pico. The display runs from the Pico's 3.3 V. USB stays usable for programming.
+- **Case:** teal, 5° wedge with a raised display band at the back, about 180 × 230 mm. It has an underside battery hatch, a clear screen window, a rear USB opening, and decoration printed into the shell.
+- **Software:** CircuitPython, KiCad for the PCB, OpenSCAD for the case, Python/SVG for labels.
 
-| Document | Purpose |
+Electronics come to **€65.85 including shipping** from two shops, before the PCB. See the [order list](docs/order-list.md).
+
+## Pictures
+
+Concept drawings, updated 30 October. Proportions are illustrative; real sizes come from measuring the parts.
+
+| Picture | Shows |
 | --- | --- |
-| [Specification](docs/specification.md) | Required behavior, priorities, and acceptance criteria |
-| [Current order list](docs/order-list.md) | Exact component quantities, supplier links, first-order cost and items to defer; checked 18 October |
-| [AA battery power](docs/power.md) | Holder/regulator/switch candidates, replacement hatch, cost and checks before PCB fabrication |
-| [Build order](docs/build-order.md) | Dependencies, parallel work, purchases, and enclosure/PCB coordination |
-| [PCB learning plan](docs/pcb-learning-plan.md) | Current direction, learning steps, footprint checks, and quotation process |
-| [Hand-wired cost baseline](docs/budget-60.md) | Earlier €54.80 comparison with dated prices and supply estimates |
-| [Architecture](docs/architecture.md) | Component shortlist, matrix, software, cap mechanism, and size |
-| [Original provisional BOM](docs/bom.md) | 8 October estimate retained for comparison; current plan linked above |
-| [Original BOM data](bom/provisional.csv) | 8 October snapshot with 100 switches and estimated shipping |
-| [Build comparison](docs/build-options.md) | Cost, soldering, effort, and repair trade-offs |
-| [Earlier 3 × 3 plan](docs/prototype.md) | Superseded build plan; checks reusable for the final device |
-| [Decisions](docs/decisions.md) | Accepted choices, remaining decisions and suggested defaults |
+| [Side cutaway](board-pcb-mounting.png) | How the keys, display band, Pico and batteries fit, plus one key enlarged |
+| [Layers](board-assembly.png) | Exploded view of the five main parts ([interactive version](board-assembly-sketch.html)) |
+| [Layout](board-layout.png) | Finished board from above, and the PCB with the top removed |
+| [Tilt](board-tilt-mockup.png) | The wedge and raised display band in 3D, with the side profile |
+| [Screen and decoration](board-array-decoration-mockup.png) | The big two-line equation, and the printed-in motifs |
+| [Bar display](board-bar-display-mockup.png) | An alternative screen shape that was considered and not chosen |
+
+The drawings are generated by the scripts in [tools/](tools/README.md).
+
+## Documents
+
+**Current plan**
+
+| Document | What's in it |
+| --- | --- |
+| [Step-by-step guide](docs/step-by-step.md) | The whole project in small steps, for a first project |
+| [Order list](docs/order-list.md) | What to buy, where, and the cost; stock checked 29 October |
+| [Specification](docs/specification.md) | What the device must do, and how to check the finished build |
+| [Decisions](docs/decisions.md) | Choices made so far, and the assumptions behind them |
+| [Architecture](docs/architecture.md) | Parts, pin assignment, firmware behaviour, keys and caps, case size, labels |
+| [Power](docs/power.md) | Battery circuit, why it is built that way, and checks |
+| [Build order](docs/build-order.md) | How the stages depend on each other; dimensions to fix before the PCB |
+| [PCB learning plan](docs/pcb-learning-plan.md) | What goes on the board and how to design it step by step |
+
+**Background and history** (older estimates, kept for reference)
+
+| Document | What's in it |
+| --- | --- |
+| [Hand-wired cost baseline](docs/budget-60.md) | 15 October €54.80 hand-wired plan |
+| [Build comparison](docs/build-options.md) | Hand-wiring versus PCB trade-offs |
+| [Original BOM](docs/bom.md) and [data](bom/provisional.csv) | 8 October estimate |
+| [Earlier 3 × 3 plan](docs/prototype.md) | Superseded prototype plan; its test checklist is still useful |
 
 ## Folder structure
 
 ```text
 docs/              Requirements, planning, decisions, and later build notes
 bom/               Purchasing data and later actual costs
-hardware/          Wiring and later KiCad schematics/PCB sources
-mechanical/        Later OpenSCAD sources and approved STL exports
-firmware/          Later CircuitPython source and dependency versions
-labels/            Later SVG templates and print instructions
-tools/             Later label-generation and validation utilities
+hardware/          KiCad schematic and PCB (not started)
+mechanical/        OpenSCAD sources, measurements and STL exports (not started)
+firmware/          CircuitPython source (not started)
+labels/            Label templates and print instructions (not started)
+tools/             Mockup renderers and later helper scripts
 ```
 
-The project is hosted at [TalkToMeGoose/multiply](https://github.com/TalkToMeGoose/multiply), with development on `main`. Source documents are UTF-8; mechanical dimensions use millimeters and prices use EUR. When implementation begins, record the exact board, display revision, software versions, and measured switch dimensions alongside the files.
+The project is hosted at [TalkToMeGoose/multiply](https://github.com/TalkToMeGoose/multiply), with development on `main`. Documents are UTF-8, dimensions are in millimetres and prices in EUR. When building, record the exact parts, software versions and measurements next to the files.

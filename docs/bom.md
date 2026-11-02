@@ -1,6 +1,6 @@
 # Provisional bill of materials
 
-**Historical estimate:** this document and its CSV retain the 2026-10-08 plan. On 2026-10-15 the user decided to skip the separate prototype and target about €60 including shipping. Use the [current €54.80 spending plan](budget-60.md), with 90 switches and published shipping rates, for the next purchase discussion. Prototype orders below are no longer the recommended process.
+**Historical estimate:** this document and its CSV keep the 2026-10-08 plan for reference. Several parts and the display choice have since changed or sold out. For what to buy now, use the [current order list](order-list.md) (checked 2026-10-29).
 
 Checked **2026-10-08**, for delivery to Germany. All amounts are EUR. **V** means the public product page displayed that price, including German VAT and excluding shipping. **E** means an engineering budget allowance, not a supplier quote. Availability reflects the page read, not reserved stock or a completed checkout.
 

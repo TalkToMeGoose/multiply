@@ -1,6 +1,6 @@
 # One complete build for about €60
 
-**Comparison baseline, not the current PCB budget:** on 2026-10-17 the user clarified that €60 is flexible and expressed interest in PCB design with AI assistance. Retain the dated estimate below for comparison; follow the [PCB learning plan](pcb-learning-plan.md) before committing to manufacturing costs.
+**Historical comparison, not the current plan:** this hand-wired, USB-powered estimate from 15 October is kept for reference. The project now uses a custom PCB, AA power, 12 mm switches and the 2-inch Waveshare 17344 display. For current parts and costs, use the [order list](order-list.md) (checked 2026-10-30).
 
 Updated **2026-10-15**. The user has decided to skip the separate 3 × 3 prototype. The working budget is now **about €60 including German delivery**, with owned/borrowed tools and a USB power source. This plan keeps all 81 keys, the color display, and the original interface.
 

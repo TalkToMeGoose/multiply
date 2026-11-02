@@ -1,48 +1,65 @@
 # Disposable AA battery power
 
-Updated **2026-10-18**. The user chose disposable AAs. This supersedes both the earlier USB-only plan and the subsequent internal-LiPo/USB-C charging proposal. No parts have been ordered. Exact wiring and manufacturing files are not released.
+Updated **2026-10-30**. The user chose disposable AA cells on 18 October. On 29 October the 5 V booster design was replaced by a simpler one: the batteries feed the Pico directly through a diode. The display is now the 2-inch Waveshare 17344, wired the same way. No parts have been ordered yet.
 
-## Intended operation
-
-- Three replaceable **1.5 V alkaline AA cells** in a retained internal holder are the proposed implementation; AA chemistry is the user decision, while cell count/regulator are engineering defaults to validate.
-- A rear latching switch disconnects battery power ahead of the regulator, switching off both Pico and LCD/backlight without leaving the boost converter running.
-- Replace cells through a screw-fastened hatch underneath, without opening the electronics compartment.
-- No charging circuit or charging socket. Keep the Pico micro-USB port accessible for programming/service, initially through the screw-open base.
+## The circuit
 
 ```mermaid
 flowchart LR
-    AA[3 alkaline AA cells] --> SW[Rear on/off switch]
-    SW --> PROTECT[Reverse-polarity and current protection]
-    PROTECT --> REG[5 V regulator]
-    REG --> ISO[Reviewed supply isolation]
-    ISO --> PICO[Pico VSYS]
-    REG --> LCD[LCD supply]
-    PICO -->|3.3 V signals| LCD
+    AA[3 × AA cells] --> SW[Toggle switch, back wall]
+    SW --> D[1N4001 diode]
+    D --> VSYS[Pico VSYS, pin 39]
+    USB[Pico micro-USB] -->|Pico's own diode| VSYS
+    VSYS --> REG[Pico's built-in 3.3 V regulator]
+    REG --> OUT[Pico 3V3 OUT, pin 36]
+    OUT --> LCD[Display VCC]
 ```
 
-## Candidate parts and cost
+1. **Batteries:** three AA cells in the BH-331-3A holder. The holder's black lead goes to GND.
+2. **Switch:** the red lead goes through the toggle switch. Off means the batteries are fully disconnected, so nothing drains them.
+3. **Diode:** from the switch, through a 1N4001 diode (stripe towards the Pico), into the Pico's VSYS pin.
+4. **The Pico makes its own 3.3 V.** Its built-in regulator accepts anything from 1.8 V to 5.5 V on VSYS. The [Pico datasheet](https://datasheets.raspberrypi.com/pico/pico-datasheet.pdf) names three AA cells as a suitable source.
+5. **The display runs from the Pico's 3V3 OUT pin.** Waveshare says the 2-inch module's supply and signal voltage must match ([Waveshare wiki](https://www.waveshare.com/wiki/2inch_LCD_Module)). On 3.3 V it matches the Pico's 3.3 V signals. Never feed it 5 V.
 
-| Part | Listed price | Notes |
-| --- | ---: | --- |
-| [BerryBase BH-331-3A: open 3-AA holder with 150 mm leads](https://www.berrybase.de/batteriehalter-fuer-3x-mignon-aa-r6-zellen-mit-150mm-anschlusskabel) | €0.85 | Retain inside the shell behind a separate battery hatch. Verify holder dimensions, mounting and wire exit with the actual part. |
-| [BerryBase POL4941: Pololu U3V16F5 5 V boost regulator](https://www.berrybase.de/pololu-u3v16f5-5v-step-up-spannungsregler) | €5.90 | Candidate to supply the Pico and LCD as cell voltage falls. Manufacturer specifies 2.7 V minimum startup, so three cells are preferred over two for reliable restarting with partly used cells. |
-| [BerryBase NIN-S22L: screw-mounted latching slide switch](https://www.berrybase.de/schiebeschalter-printmontage-on-on-2-stellig-35x12x8mm-gerade) | €0.35 | DPDT ON-ON; use common and one throw as on/off, with unused throw insulated. Listing gives 1 A at 24 V DC; verify mapping and mounting drawing. Approximate body 35.2 × 12.6 × 7.8 mm, slider height 6 mm. |
-| Three alkaline AAs, insulated wiring, protection/isolation parts, and any connectors | Unquoted | Choose exact circuit parts before PCB release and update the complete order cost. |
+Leave the Pico's 3V3_EN pin unconnected.
 
-Listed candidates total **€7.10**, versus €16.60 for the previous LiPo/charger pair before its switch. Added to the earlier €34.15 base-electronics/shipping subtotal, this is **€41.25**, assuming unchanged shipping and retaining the optional programming cable. With an owned programming cable it is **€39.45**. These are incomplete subtotals: cells, protection/isolation, wiring, PCB, printing, labels, fasteners and tools are excluded. Prices checked 18 October; availability is not reserved.
+## Why this design
 
-## Circuit and assembly checks
+- **Fewer parts.** No separate booster module, which saves €5.90, and that module sold out anyway.
+- **USB is safe with batteries fitted.** USB reaches VSYS through the Pico's own diode, and the external diode stops it flowing back into the batteries. This is the arrangement the Pico datasheet recommends for adding a second power source. You can program the Pico with the batteries in and the switch on.
+- **USB also powers the display,** because the display hangs off the Pico's 3.3 V. With a rear USB opening you can run the device from a phone charger when the batteries are flat.
+- **Reversed batteries are blocked** by the same diode.
+- **Battery level is free to read.** The Pico already measures VSYS internally (`board.VOLTAGE_MONITOR` in CircuitPython), and `board.VBUS_SENSE` tells the firmware whether USB is plugged in. No extra parts or pins are needed.
 
-Sources: [Pololu manufacturer documentation](https://www.pololu.com/product/4941), [Pico datasheet](https://datasheets.raspberrypi.com/pico/pico-datasheet.pdf), and the selected LCD schematic/specifications.
+## The diode
 
-The regulator is approximately 13.1 × 8.1 × 3 mm. Its 1.6 A specification refers to input current, not a guaranteed 5 V output current at every battery voltage. It has no reverse-polarity or output-short protection: add suitable input protection and review current limiting/fusing rather than relying on the module alone. Its output can follow an input above 5 V, so this proposal is specifically for three alkaline cells, not four cells or higher-voltage substitutes. Verify output voltage and LCD compatibility with fresh cells.
+The 1N4001 is in stock at BerryBase. It drops about 0.7–0.9 V, which wastes roughly a fifth of the battery energy. A Schottky diode (1N5817 or 1N5819) drops only about 0.3 V and comes in the same DO-41 package, so it fits the same holes on the PCB. Neither BerryBase nor Welectron sold one on 29 October. Start with the 1N4001 and swap in a Schottky later if you come across one.
 
-Use an isolated VSYS supply arrangement for the Pico. USB programming must not feed current into the regulator output or disposable batteries. Review both USB and battery paths against the actual schematic; Pico USB can power the controller despite an open battery switch. Do not call the service USB arrangement a charger or promise that the battery switch cuts USB power. Normal user operation remains battery powered.
+Keep the diode's footprint on the PCB at the standard DO-41 size so either type fits.
 
-Check the actual LCD VCC and backlight requirements with 3.3 V logic, reliable startup with fresh and partly discharged cells, supply stability, matrix/display operation and off-state battery current. The regulator can keep running below its startup threshold; define an appropriate pack-level low-voltage stop before release, rather than using its 1.3 V running minimum as the endpoint for three cells. Confirm restart and cutoff behavior during final-parts checks. No separate electronics prototype is required.
+## Rules
 
-## Enclosure and runtime
+- **Three cells only.** Four cells, or any source above 5.5 V on VSYS, can damage the Pico.
+- Alkaline cells are the default. NiMH rechargeables (3 × 1.2 V) also work, but need a different low-battery threshold.
+- Keep battery contacts and wires away from PCB solder joints and screws, and strain-relieve the leads.
+- **Optional fuse:** a 0.5 A resettable PTC fuse in the battery lead protects against a short circuit. BerryBase doesn't stock one. If you want the option, put a footprint for it on the PCB and bridge it with a wire link until you have one.
 
-Secure the holder, insulate contacts and wiring from PCB legs and screws, provide strain relief, and keep cell access separate from button-load supports. Mark polarity and use a screw-fastened underside hatch. The earlier wedge heights are provisional; verify the holder and hatch fit before PCB fabrication and final enclosure printing.
+## Low battery and battery life
 
-Actual runtime is unknown until the complete load and battery behavior are measured. Aim for several hours of use; do not promise weeks or months from an unmeasured backlit display. Keep the agreed retain-last-equation behavior; no automatic display timeout is added by this power decision.
+- **Low-battery stop (firmware):** when VSYS drops to roughly 1.0 V per cell (to be calibrated with a multimeter), show a simple empty-battery symbol, turn off the backlight and stop. Running alkaline cells completely flat makes them more likely to leak. Skip this check when `VBUS_SENSE` says USB is connected.
+- **Idle sleep (firmware):** after about 5 minutes without a press, turn off the backlight. The next press wakes the screen and shows that key's equation. This matters because a child will forget the switch.
+- **Rough runtime estimate:** about 100 mA while the screen is lit, which is very roughly 10–20 hours of screen-on time from three alkaline cells. This is an unmeasured estimate. Measure the real current during the bench test.
+
+## Enclosure
+
+- The holder sits under the PCB at the back of the case, where the wedge is tallest. Cells are replaced through a screw-fastened hatch underneath.
+- The toggle switch mounts through a hole in the back wall with its nut. Measure the thread before drawing the hole.
+- Mark the battery polarity inside the hatch.
+
+## Checks during the build
+
+1. With the batteries in and the switch off, the multimeter shows no current flowing.
+2. With the switch on, VSYS is about 0.7–0.9 V below the battery voltage.
+3. With USB plugged in and the switch on, no current flows into the batteries: measure in the battery lead.
+4. The display works on both USB alone and batteries alone.
+5. Measure the current with the screen lit and with the backlight off, and write both down.

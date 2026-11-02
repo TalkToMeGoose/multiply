@@ -1,34 +1,36 @@
 # PCB design as part of the project
 
-Updated **2026-10-17**. The user is interested in designing the PCB with AI assistance. Treat PCB design as the preferred direction to investigate, while retaining hand-wiring as a fallback. The earlier €60 target is a reference, not a hard ceiling: any extra expense should have a clear benefit and be assessed before purchase. The separate 3 × 3 prototype remains skipped.
+Updated **2026-10-30**. The user is designing the PCB with AI assistance as a first PCB project. Hand-wiring remains the fallback. About €60 is a cost reference, not a hard limit: extra spending should have a clear benefit and be checked before buying.
 
-Follow the [build order and dependencies](build-order.md) for the complete sequence. Rough enclosure design starts with the front layout, PCB placement and enclosure geometry develop together, and the full enclosure is printed after inspecting and checking the received board. Schematic work and software planning can proceed alongside component selection and delivery.
+The full sequence is in the [step-by-step guide](step-by-step.md) and the [build order](build-order.md).
 
-## Proposed board
+## What the board contains
 
-Use one simple two-layer through-hole board for the 81-switch matrix. Keep the Pico and display as purchased modules. Investigate a socket for the header-equipped Pico on the same PCB: it could replace the 18-wire matrix harness, while keeping the controller removable. The display connects with its module cable.
+One two-layer board, all through-hole parts:
 
-The Pico socket is a proposal, not a locked footprint or pin assignment. Compare its placement, connector cost, USB access, and resulting board size against a passive switch board with an 18-line connector. Do not assume the earlier 165–175 mm square switch-only outline covers the module/socket variant.
+- **81 tactile switches**, 12 × 12 mm (legs 5.0 × 12.5 mm apart), 18 mm apart in a 9 × 9 matrix: rows to GP0–GP8, columns to GP9–GP15, GP22 and GP26 (see the pin table in the [architecture](architecture.md)). KiCad's standard 12 mm push-button footprint is a starting point; check it against the real switch.
+- **Pico socket:** two rows of female headers, each made of four 1 × 5 pieces, 17.78 mm apart. The Pico H plugs in and stays removable. Its micro-USB port faces the rear edge.
+- **Display header:** 8 right-angle male pins for the display cable, with pin 1 marked on the silkscreen. Put it beside the display, under the display band, with room for the flat plugs to point sideways.
+- **Power input:** two pads for the battery lead and switch wires, a 1N4001 diode (DO-41 footprint, which a Schottky also fits) into VSYS, and optionally a fuse footprint bridged with a wire link.
+- **Mounting holes:** M3 holes for screwing the PCB onto posts in the bottom shell: near the corners, a couple along the sides, and two at the back under the display band. Keep them in the gaps between switches. Leave clear areas where support pillars press from underneath.
 
-Keep the circuit focused on the agreed behavior: 81 normally-open switches in nine rows and nine columns, USB power through the Pico, one SPI color display, and one-key operation. The design uses purchased modules rather than designing a microcontroller or power supply from individual chips.
+No regulator chip, LEDs, per-key diodes or assembly service. The Pico and display stay as plug-in modules.
+
+A rough size is 170 mm wide by about 220 mm tall, with the Pico and display header at the back, under the display band. Check what that size costs early (see below).
 
 ## Learn and review in small steps
 
-1. **Draw and understand one row in KiCad.** Trace a button from its row signal to its column signal and explain what a press changes. Then repeat the understood pattern for all nine rows. This is design work within the final device, not a separate physical prototype.
-2. **Verify the component footprints.** Match switch contact pairs, leg positions, hole sizes, Pico socket orientation, and module mounting dimensions to reliable drawings and the actual purchased parts. Print a 1:1 footprint check before committing to the fabricated board.
-3. **Lay out the board with the enclosure.** Agree key spacing, place switches and supports, reserve room for cap travel, and check the USB plug and display cable. Confirm the controller's exposed GPIO and SPI pin assignments against its official pinout.
-4. **Route and check.** Connect copper traces to match the schematic, run electrical/design-rule checks, inspect the layout, and review the exported manufacturing files. AI can generate repetition and assist with checks; the learning comes from understanding and reviewing the decisions.
-5. **Get the real delivered quote.** Compare full batch cost, VAT, shipping, and quantity. Show the complete revised device budget and the difference from hand-wiring before ordering.
-6. **Assemble and bring up the final board.** Solder the through-hole parts, check continuity, and verify the matrix/display progressively with the purchased final components.
+1. **One row first.** In KiCad, draw one row of nine switches. Trace a key from its row wire to its column wire and explain what a press changes. Then copy the pattern for all nine rows.
+2. **Add the rest:** Pico socket, display header, power pads and diode. Use the pin table, and check it against the [official Pico pinout](https://datasheets.raspberrypi.com/pico/Pico-R3-A4-Pinout.pdf).
+3. **Check footprints against the real parts.** Switch leg spacing and contact pairs, hole sizes, socket spacing. Print the layout 1:1 on paper and push the real parts through it.
+4. **Lay out with the case.** Place the switches at the tested pitch, then add mounting holes, the support areas and the USB path. Use the same coordinates in the case CAD.
+5. **Route and check.** Draw the traces, run the electrical and design-rule checks, look at the 3D view, and review the manufacturing files. AI can help with the repetitive parts and with checking; understanding each decision is the learning.
+6. **Get the real delivered price.** Include the whole batch, VAT and shipping. Write the new device total into the [order list](order-list.md) before ordering.
+7. **Assemble and bring up.** Socket, header and power parts first. Then switches one row at a time, with a continuity check after each row.
 
 ## Cost discipline
 
-- The [€54.80 hand-wired plan](budget-60.md) remains the dated comparison baseline, with estimated printing/supplies. It is not the price of the proposed PCB build.
-- PCB design in free KiCad does not require placing an order. Obtain an initial quote at the proposed outline and quantity before spending substantial time on final routing; refresh it once manufacturing files are ready.
-- Track the net change: add the whole PCB batch, shipping/tax, sockets and connectors; subtract only wiring/support costs actually removed. Allow for the possibility of a revised board rather than assuming the first batch is guaranteed correct.
-- An increase is justified if it buys useful design experience, reliable alignment, clearer assembly, or easier repair. Discuss a material increase against the complete device budget; no new maximum has been agreed.
-- The earlier €25–45 delivered PCB batch figure was an unquoted planning allowance. Replace it with a configured supplier quote, not an advertised promotional minimum or a per-board fraction of unused spares.
-
-## Immediate next design step
-
-Create the first-row schematic and a rough front/board-placement sketch while confirming the exact switch and display module. The user selected the 2.4-inch equation/array direction; the current purchasing recommendation is Elecrow DLS22024B-NT from BerryBase, replacing the earlier Waveshare target. Check its actual viewing angle, header/mounts and fit; use the [updated order list](order-list.md). Then coordinate the final component purchase and physical measurements. Final routing and fabrication wait for verified footprints, a working cap mechanism, and agreed PCB/enclosure interfaces. Decoration is to be part of the shell print; gentle tilt remains under discussion.
+- Designing in KiCad is free. Get a first quote for the rough outline before spending a lot of time on routing, and refresh it when the files are ready.
+- Track the net change: add the PCB batch, shipping and tax; subtract only wiring that is actually no longer needed.
+- Allow for a possible second board revision rather than assuming the first is perfect.
+- The old €25–45 PCB figure was never a quote. Replace it with a real configured price.
