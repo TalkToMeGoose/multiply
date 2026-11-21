@@ -1,54 +1,47 @@
 # Decisions
 
-Updated **2026-10-30**.
+Updated **2026-11-21**.
 
-On 29 October the user accepted:
-- the simpler power circuit;
-- the locked display connection;
-- the screen window and USB opening;
-- the new firmware behaviours.
+On **21 November**, to bring the total project cost down from ~€100–115 to ~€27–45 and make the build much friendlier as a first electronics project, the user switched to:
+- **18 keys (two horizontal rows of `1`–`9`)** instead of an 81-key grid;
+- **real Cherry MX-style mechanical keyboard switches** snapped into a 3D-printed switch plate;
+- **direct hand-wiring to 18 GPIOs on the Pico H**—no custom PCB and no key matrix;
+- **even/odd colour coding** on the single-digit keys as well as on the colour display;
+- **giant colour-coded product on screen** (with an optional small `6 × 7` header above it, easily toggled in firmware).
 
-On 30 October the user chose three simplifications:
-- drop the dot array;
-- switch to the 2-inch IPS screen;
-- switch to 12 mm switches with push-on caps, which removes the guide plate.
-
-Nothing has been ordered yet. About €60 remains a flexible cost reference.
+Nothing has been ordered yet.
 
 | ID | Decision | Choice | Notes |
 | --- | --- | --- | --- |
-| D1 | Controller | **Pico H**, €5.50, headers fitted | Pico 2 H (€6.50) is an equal alternative. |
-| D2 | Display | **Waveshare 17344**, 2-inch IPS, from Welectron (€10.90, cable included). Changed 30 October. | Colours stay true at an angle, so the display needs no tilt. Low stock on 30 October. Fallback: Waveshare 18366 (2.4-inch TFT). The Elecrow sold out on 29 October. |
-| D3 | Build approach | **Skip the separate prototype. Design one PCB with AI assistance.** | Bench tests on a breadboard with the purchased parts are not a prototype; all parts go into the final device. Get a real PCB quote before ordering. Hand-wiring remains the fallback. |
-| D4 | Switches, caps, spacing | **90 KHT1212PV73 12 mm switches** with printed caps pushed onto their stems, 15 mm caps at 18 mm pitch. Changed 30 October. | Costs about €20 more than the 6 mm switches, but removes the precision guide plate and stop-gap tuning. Firmer press (2.5 N); let your daughter try one. Print a few test caps to get the stem grip right before designing the PCB. |
-| D5 | Printing and labels | **Shared teal/off-white filament.** Adhesive labels under clear film by default. | Try printing the text into the caps with a filament swap during the cap test; switch to that if it reads well. |
-| D6 | Shell decoration | **Made as part of the shell print** (user choice) | The top shell prints face down. Options: one-colour engraving, or cut-through artwork with a filament change. Suggested for a first project: build with a plain shell first, then reprint with decoration. |
-| D7 | Case shape | **5° rear-up wedge with a raised display band at the back**, about 8 mm higher than the keys, following the same slope. | The band makes room for the Pico in its socket and the display. With the IPS screen it no longer needs the 15° angle planned on 29 October. Rough heights: 21 mm at the front, 49 mm at the back. |
-| D8 | Power | **3 × AA → toggle switch → 1N4001 diode → Pico VSYS. Display on the Pico's 3V3 OUT.** | Safe with USB connected, and a 1N5817 Schottky diode fits the same holes as an upgrade. See the [power plan](power.md). |
-| D9 | Key mechanism | **Push-on caps on the 12 mm switch stems; a lip under the top shell keeps them in.** Changed 30 October. | Replaces the guide-plate key module. The switch guides the cap and takes the press. The PCB screws into posts in the bottom shell. |
-| D10 | Display connection | **Supplied cable, latched at the display.** The female plugs go on an 8-pin right-angle header on the PCB, bundled into one block and clipped down. The display screws under the band's window. | Right-angle (added 30 October) so the plugs lie flat, about 5 mm tall, under the band. On a straight header they'd stand 17 mm, which doesn't fit. |
-| D11 | Firmware behaviour | Faint `? × ?` / `= ?` at power-up. Idle backlight-off after about 5 minutes. Newest press wins with up to two keys held. Low-battery stop. | Changes the earlier defaults (blank at power-up, no timeout, wait for all keys released). No hardware cost. |
-| D12 | Case details | **Clear plastic window over the screen. Rear opening for the Pico's USB port.** | The window protects the display glass. The opening allows firmware updates without opening the case, and running from a charger. |
-| D13 | Screen content | **Equation only, in large digits on two lines. No dot array.** Decided 30 October. | Your daughter will glance at the answer rather than study the screen, so big numbers matter more. The array can be added back in software later. |
+| D1 | Controller | **Raspberry Pi Pico H**, €5.50, headers fitted | Has 26 GPIOs: 18 for keys + 6 for display = 24 used, 2 spare. Pico 2 H (€6.50) is an equal alternative. |
+| D2 | Display | **2.0" ST7789 IPS SPI LCD** (320 × 240, 3.3 V) | Waveshare 17344 (€10.90 at Welectron) or generic 2.0" ST7789 IPS (~€4.50 on AliExpress, or any BerryBase 2" IPS to avoid second shipping). |
+| D3 | Build approach | **Hand-wired, no custom PCB.** Changed 21 November. | With 18 switches, direct GPIO wiring with cut-in-half female Dupont wires takes ~1 hour, avoids KiCad, and saves €25–35. |
+| D4 | Switches and keycaps | **20 Cherry MX-style mechanical switches** (18 used + 2 spare), 19 mm standard pitch. Changed 21 November. | Tactile (Brown) or clicky (Blue). Snap-lock directly into a 1.5 mm 3D-printed switch plate (14 × 14 mm cutouts). 3D-printed or purchased blank MX caps. |
+| D5 | Even/odd colour coding & labels | **Single-digit keys `1`–`9` colour-coded** (even blue, odd orange). Changed 21 November. | Easiest: colour-printed sticker labels under clear tape on off-white caps. Alternative: two-colour 3D-printed caps or filament-swap recessed digits. |
+| D6 | Shell decoration | **Made as part of the shell print** (space motifs: rocket, planet, stars) | Build with a plain shell first if desired; decoration can be a later reprint. |
+| D7 | Case shape | **Compact 5° rear-up wedge with raised display band**, ~180 × 115 mm. Changed 21 November. | Roughly half the depth and filament of the old 81-key case; fits easily on any standard 3D printer bed. |
+| D8 | Power | **3 × AA → toggle switch → 1N4001 diode → Pico VSYS. Display on Pico 3V3 OUT.** | Safe with USB connected; 1N5817 Schottky diode is an optional upgrade. See [power plan](power.md). |
+| D9 | Key mounting | **1.5 mm 3D-printed MX switch plate.** Changed 21 November. | Standard 14 × 14 mm MX cutouts positively lock each switch with zero glue and zero wobble. |
+| D10 | Wiring method | **Shared ground wire + 18 cut-in-half female Dupont jumper wires.** Changed 21 November. | Solder the stripped end to each switch pin and plug the female connector onto the Pico H's pre-soldered headers—zero soldering on the Pico. |
+| D11 | Firmware behaviour | `keypad.Keys` (direct GPIO, no matrix). Top row sets factor 1, bottom row sets factor 2. Idle backlight-off after 5 min. Low-battery stop. | No ghosting possible; pressing a top-row key and bottom-row key simultaneously works cleanly. |
+| D12 | Case details | **Clear plastic window over the screen. Rear opening for the Pico's USB port.** | Window protects the glass; USB opening allows easy firmware tweaks (like toggling the small `6 × 7` header). |
+| D13 | Screen content | **Giant colour-coded product (`42`)** with optional small `6 × 7` above it. Changed 21 November. | Because momentary switches pop back up, keeping a small `6 × 7` above the giant `42` reminds the child which factors are active; trivial to hide in code if preferred. |
 
 ## Assumptions
 
 | Assumption | Status / when to revisit |
 | --- | --- |
-| Tools can be owned or borrowed | Soldering iron confirmed. Check the multimeter, calipers and micro-USB data cable before ordering ([order list](order-list.md)). |
-| No per-key diodes needed | Ghost keys need three or more held keys, and the firmware ignores those cases. Revisit only if real use shows a problem. |
-| Row is the first factor; column is the second | Fixed. Use it the same way for labels, wiring and firmware. |
-| A printed cap grips the 12 mm switch stem firmly enough | Test with a few printed caps on real switches. |
-| 15 mm caps don't wobble too much on the stem | Test at the corners; shrink to 13–14 mm if needed. |
-| The case fits one MK4 bed | The calculated outline fits when rotated. Confirm in the slicer. |
-| Three alkaline cells give useful runtime | Rough estimate of 10–20 hours with the screen lit. Measure on the bench. |
+| Tools can be owned or borrowed | Soldering iron confirmed. Check multimeter, calipers, and micro-USB data cable before ordering ([order list](order-list.md)). |
+| 1.5 mm printed switch plate grips MX switches snugly | Verify with a tiny 2-switch test print before printing the full plate. |
+| 3D-printed MX cross-stems fit the purchased switches | Test 2–3 stem tolerances on the real switches, or buy a €5–7 blank MX keycap set. |
+| Three alkaline AA cells give useful runtime | Roughly 10–20 hours with the screen lit; measure on the bench. |
 
 ## Agreed requirements
 
 Keep:
-- the 9 × 9 table;
-- big one-equation display with blue even numbers, orange odd numbers and neutral operators;
-- disposable AA power;
-- a teal body with neutral caps and printed-in decoration.
+- `1`–`9` × `1`–`9` multiplication exploration;
+- 2-inch colour IPS display with blue even numbers and orange odd numbers;
+- disposable AA power with safe USB access;
+- teal wedge body with space-motif decoration and clicky physical keys.
 
-The dot array is dropped. The separate prototype stays skipped. Implementation has not started yet. Follow the [step-by-step guide](step-by-step.md).
+Implementation has not started yet. Follow the [step-by-step guide](step-by-step.md).
