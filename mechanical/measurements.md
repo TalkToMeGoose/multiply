@@ -1,53 +1,112 @@
 # Mechanical measurements
 
-Created **2026-11-21** for the exact parts ordered for the **18-key mechanical-switch** build. Datasheet/listing values are filled in as starting points; **measure every physical part with calipers on arrival** before exporting the final OpenSCAD STLs.
+Updated **2026-11-29** for the parts actually bought (see the [order list](../docs/order-list.md)). The case can't be designed until the 📏 rows are filled in.
 
-## 1. Display — DONGKER 1.54" ST7789 IPS SPI (240 × 240, 3.3 V)
+- ✅ values are standard sizes or from a datasheet, safe to design with.
+- 📏 values must be measured on the real part with calipers. Write the number in the Value column, to 0.1 mm.
 
-- **Listed PCB outline:** `44.0 × 32.0 mm` *(verify with calipers)*
-- **Active screen area:** ~`27.7 × 27.7 mm` *(verify and measure offset from PCB edges)*
-- **Mounting holes (4×):**
-  - Hole diameter: `[ ] ___ mm`
-  - Centre-to-centre X spacing: `[ ] ___ mm`
-  - Centre-to-centre Y spacing: `[ ] ___ mm`
-- **Total thickness** (PCB + glass + ribbon bend): `[ ] ___ mm`
-- **Header position & height** (8-pin top edge, with soldered header + Dupont plugs or direct-soldered wires): `[ ] ___ mm`
+**How to measure with calipers**
+- **Outside sizes:** the big outer jaws, closed gently. Don't squeeze.
+- **Hole diameters:** the small inner jaws.
+- **Hole positions:** measure from the board edge to the *near* side of the hole, then add half the hole's diameter. That gives the edge-to-centre distance.
+- **Depths and heights:** the thin rod that slides out of the end.
+- Measure each thing twice. If the two readings differ, measure a third time.
 
-## 2. Switches — CHERRY MX RGB Blue (23-pack, 18 used)
+## 1. Screen — ZJY 1.54" ST7789 IPS (240 × 240)
 
-- **Standard plate cutout:** `14.0 × 14.0 mm` (snap-in)
-- **Standard plate thickness:** `1.5 mm`
-- **Key pitch (centre-to-centre):** `19.0 mm` (standard 1u MX is 19.05 mm; 9 keys = `8 × 19 + 17 = 169 mm` span)
-- **Depth below top of switch plate** (body + pins + soldered Dupont wire bend): ~`9–11 mm` *(verify on real switch)*
-- **Height above switch plate** (housing + stem): ~`6.6 mm` *(verify with keycap fitted)*
+Sets the screen window, the 4 mounting posts in the display band, and the space behind the screen for the wires.
 
-## 3. Keycaps — Relegendable Double-Layer MX Keycaps (24-pack, white bottom)
+Hold it with the pin row at the **top** (the picture is upright this way with wires leaving the bottom; it can be flipped in software).
 
-- **Listed base footprint:** `17.0 × 17.0 mm` *(leaves ~2.0 mm gap between caps at 19 mm pitch)*
-- **Listed paper insert size:** `11.0 × 9.0 mm` *(for blue/orange printed digits `1`–`9`)*
-- **Total cap height** (base to top of clear lens): `[ ] ___ mm`
-- **Total key height above switch plate** (switch + cap, unpressed & pressed): `[ ] ___ mm` / `[ ] ___ mm`
+| What | Value | Status |
+| --- | --- | --- |
+| Board width × height | listed 32 × 44 mm (pin row on a 32 mm edge) | 📏 verify |
+| Glass outline width × height | | 📏 |
+| Lit picture area width × height (measure with the screen test running) | listed ~27.7 × 27.7 mm | 📏 verify |
+| Picture area: distance from the board's left edge | | 📏 |
+| Picture area: distance from the board's top edge (pin row) | | 📏 |
+| Mounting hole diameter (4 corner holes) | | 📏 |
+| Hole centres: left–right spacing | | 📏 |
+| Hole centres: top–bottom spacing | | 📏 |
+| Hole centre: distance from the left edge, and from the top edge | | 📏 |
+| Thickness of the board alone | | 📏 |
+| Thickness of board + glass | | 📏 |
+| Tallest part on the back | | 📏 |
+| Space the soldered wires need behind the pin row before they can bend | | 📏 |
 
-## 4. Controller — Raspberry Pi Pico H (RPI-PICO-H)
+## 2. Switches — Cherry MX RGB Blue (18 used)
 
-- **PCB outline:** `51.0 × 21.0 mm`
-- **Mounting holes (4× M2):** `47.0 × 11.4 mm` centre-to-centre
-- **Total height with Dupont female plugs on headers:** ~`22–25 mm` *(verify with DUPK-40-FF-20 plugged in!)*
-- **Micro-USB port:** centred on short edge; measure cable plug shroud width/height for rear cutout: `[ ] ___ × ___ mm`
+Sets the switch plate and how much room the case needs under it. The **plate line** is the small ledge around the switch body where it clips into the plate.
 
-## 5. Power switch — BerryBase E-KWS10 (Wippschalter, 1-polig, ON-OFF, I/O)
+| What | Value | Status |
+| --- | --- | --- |
+| Plate cutout | 14.0 × 14.0 mm | ✅ standard |
+| Plate thickness at the cutouts | 1.5 mm | ✅ standard (the clips need 1.2–1.5 mm) |
+| Key pitch, centre to centre | 19.0 mm (standard 1u is 19.05 mm) | ✅ |
+| Width of the switch top above the plate line | | 📏 |
+| Height above the plate line (housing + stem, no cap) | | 📏 |
+| Depth below the plate line to the pin tips | | 📏 |
+| Depth below the plate line to the lowest wire, on the practice switch with wires soldered on | | 📏 |
 
-- **Panel cutout (snap-in rectangle):** `[ ] ___ × ___ mm` *(typically ~13 × 19 mm or ~9 × 13 mm—measure real switch!)*
-- **Outer bezel size:** `[ ] ___ × ___ mm`
-- **Depth behind panel** (body + solder lugs + wire clearance): `[ ] ___ mm`
+## 3. Keycaps — relegendable double-layer MX caps
 
-## 6. Battery holder — BerryBase BH-331-3A (3 × AA, 150 mm leads)
+Sets the size of the key openings in the top shell, and how high the shell can be around the keys.
 
-- **Outer dimensions (L × W × H):** `[ ] ___ × ___ × ___ mm` *(typically ~58 × 48 × 16 mm)*
-- **Wire exit side:** `[ ] note which end the 150 mm leads exit`
+| What | Value | Status |
+| --- | --- | --- |
+| Base width × depth | listed 17.0 × 17.0 mm | 📏 verify |
+| Cap height | | 📏 |
+| Cap top above the plate line, key **up** (cap fitted on a switch) | | 📏 |
+| Cap top above the plate line, key **pressed** fully | | 📏 |
+| Paper insert window width × height (for the label sheet) | listed 11 × 9 mm | 📏 verify |
 
-## 7. Hardware & case targets
+## 4. Controller — Raspberry Pi Pico H
 
-- **Case screws:** M3 × `[ ] ___ mm`
-- **Clear screen window sheet thickness:** `[ ] ___ mm`
-- **Target case outline:** ~`180 × 115 mm` (confirm after measuring display + Pico + battery holder)
+Sets the Pico's mounting posts and the rear USB opening.
+
+| What | Value | Status |
+| --- | --- | --- |
+| Board outline | 51.0 × 21.0 mm, 1.0 mm thick | ✅ datasheet |
+| Mounting holes | 4 × Ø2.1 mm (for M2), centres 47.0 × 11.4 mm apart, 2.0 mm from the short edges and 4.8 mm from the long edges | ✅ datasheet |
+| Height from the board's top to the bottom of the Dupont plugs, with the plugs on | ~22–25 mm | 📏 measure with the screen's plugs on |
+| Extra space for the wires to bend away from the plugs | | 📏 |
+| Your micro-USB cable: hard plug body width × height | | 📏 |
+| Your micro-USB cable: hard plug body length (before the cable bends) | | 📏 |
+
+## 5. Power switch — E-KWS10 rocker (1-pole, ON-OFF, I/O)
+
+Sets the cutout in the back wall. The BerryBase listing values could not be checked, so measure all of these.
+
+| What | Value | Status |
+| --- | --- | --- |
+| Body width × height, just under the bezel (the cutout is this plus ~0.2 mm) | | 📏 |
+| Bezel (front frame) width × height | | 📏 |
+| Gap between the bezel and the clip tips (the wall thickness it snaps into) | | 📏 |
+| Depth behind the bezel, including the terminals | | 📏 (add ~10 mm for soldered wires) |
+
+## 6. Battery holder — BH-331-3A (3 × AA, 150 mm leads)
+
+Sets the battery bay and the hatch.
+
+| What | Value | Status |
+| --- | --- | --- |
+| Outer length × width × height, empty | typically ~58 × 48 × 16 mm | 📏 |
+| Height with the 3 cells fitted | | 📏 |
+| Which end the leads come out of | | 📏 note it |
+| Mounting holes (size and positions), if any | | 📏 |
+
+## 7. Hardware and case targets
+
+| What | Value | Status |
+| --- | --- | --- |
+| Case screws | M3 × ___ mm | 📏 choose once the wall heights are known |
+| Clear window sheet thickness | | 📏 |
+| Case outline | ~180 × 115 mm, 5° wedge | Target; confirm once the parts above are measured |
+
+## What these numbers decide
+
+- **Front height of the wedge:** case floor + space below the plate (switch + wires, section 2) + plate. The 5° slope adds about 10 mm of height over the 115 mm depth.
+- **Height of the display band at the back:** the screen's thickness and wire space (section 1), and the Pico with its plugs (section 4) if it sits under the band.
+- **Battery bay:** section 6 plus room for the leads. The hatch goes underneath.
+- **Key openings in the top shell:** cap size (section 3) plus about 1 mm all round, so the caps don't rub.
+- **Back wall:** the rocker cutout (section 5) and the USB opening (section 4) are both in it.

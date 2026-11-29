@@ -6,7 +6,7 @@ What has actually been built and tested, with the lessons learned along the way.
 
 | Part | Status |
 | --- | --- |
-| Parts | ✅ All arrived (ordered 21 November). |
+| Parts | ✅ All arrived (ordered 21 November). Receipts checked against the [order list](order-list.md) on 29 November: they match. |
 | Pico H + CircuitPython | ✅ CircuitPython 10.3.2 installed, LED blink test passed (27 November). |
 | Screen | ✅ Wires soldered on, wired to the Pico and tested (27 November). |
 | Key switches | 🟡 One spare switch soldered for practice (29 November). Not tested in code yet. |
@@ -21,7 +21,8 @@ Step-by-step guide progress: steps 1–5 done; step 7 started (one switch solder
 
 1. **Two-key test (steps 7–8):** a second switch, then the `keypad.Keys` test script. Wire switch 1 to `GP0` + `GND` (pins 1 and 3) and switch 2 to `GP9` + `GND` (pins 12 and 13).
 2. **Battery test (step 6):** 3 × AA → rocker switch → 1N4001 → `VSYS`, and measure the current.
-3. **Measure the parts** with calipers into [mechanical/measurements.md](../mechanical/measurements.md), then print the 2-key test plate.
+3. **Measure the parts** with calipers into [mechanical/measurements.md](../mechanical/measurements.md). The case design waits for these numbers.
+4. **Print the 2-key test plate.** It needs no measurements, so it can happen any time.
 
 ## 27 November: Pico and screen
 
@@ -71,3 +72,6 @@ Step-by-step guide progress: steps 1–5 done; step 7 started (one switch solder
 
   Bottom-row 8 and 9 are the longest (about 17–20 cm) because `GP22` and `GP26` are on the far side of the Pico. Re-check once the case design fixes where the Pico sits.
 - Dupont wires left: about 30 whole wires plus a few spare half wires, plenty for all keys.
+- Checked the BerryBase invoice and the three Amazon orders against the order list; everything matches.
+- **Case planning:** the switch plate stays a **separate part** from the top shell, so the switches can be wired on the desk and the shell can be reprinted without desoldering (see [mechanical](../mechanical/README.md)).
+- **Measurements:** the Pico and the MX switch/plate sizes are standard. The screen, keycaps, rocker switch, battery holder and Pico-with-plugs height still need measuring (see [measurements](../mechanical/measurements.md)).

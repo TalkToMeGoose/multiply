@@ -17,7 +17,7 @@ First electronics project for the builder: hand-wired direct to a Raspberry Pi P
 - **Controller:** Raspberry Pi Pico H (headers fitted), wired directly to the 18 switches and display—no custom PCB needed.
 - **Screen:** 1.54-inch colour IPS SPI display (ST7789, 240 × 240, 3.3 V). Shows the product in giant digits (even numbers blue, odd numbers orange), with an optional small `6 × 7` above so the active factors stay visible.
 - **Keys:** 18 Cherry MX Blue mechanical switches (23 bought, 5 spare) in two horizontal rows of `1`–`9`, with an engraved `×` between the rows. Relegendable 17 × 17 mm MX keycaps (24 bought) hold colour-printed `11 × 9 mm` paper digits (`2, 4, 6, 8` blue; `1, 3, 5, 7, 9` orange).
-- **Wiring:** Each switch snaps into a 1.5 mm 3D-printed switch plate. Cut-in-half female Dupont jumper wires connect each switch directly to its own GPIO pin on the Pico H, plus a daisy-chained ground wire (no matrix, no soldering on the Pico).
+- **Wiring:** Each switch snaps into a separate 1.5 mm 3D-printed switch plate. One female Dupont lead per key connects each switch directly to its own GPIO pin on the Pico H, plus a shared bare-copper ground wire (no matrix, no soldering on the Pico). See the [key wiring diagram](hardware/key-wiring.png).
 - **Power:** three AA cells, a flush rocker switch (`E-KWS10`) at the back, and one `1N4001` diode into the Pico. The display runs from the Pico's 3.3 V. USB stays usable for programming.
 - **Case:** compact teal 5° wedge with a raised display band at the back, about 180 × 115 mm. Includes an underside battery hatch, clear screen window, rear USB opening, and space-motif decoration printed into the shell.
 - **Software:** CircuitPython (`keypad.Keys`), OpenSCAD for the case and switch plate, colour-printed paper inserts for the keycaps.
@@ -63,9 +63,9 @@ Actual parts cost: **€47.72 delivered** (€13.65 BerryBase + €34.07 Amazon.
 docs/              Requirements, planning, decisions, and later build notes
 bom/               Purchasing data and later actual costs
 hardware/          Wiring diagrams / notes (no PCB needed)
-mechanical/        OpenSCAD sources, measurements and STL exports (not started)
+mechanical/        OpenSCAD sources, measurements and STL exports (measuring next)
 firmware/          CircuitPython source (screen test so far)
-labels/            Label templates and print instructions (not started)
+labels/            Keycap insert sheet and print instructions (not started)
 tools/             Mockup renderers and later helper scripts
 ```
 

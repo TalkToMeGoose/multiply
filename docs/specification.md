@@ -1,12 +1,12 @@
 # Project specification
 
-Updated **2026-11-21**. It reflects the move from an 81-key custom-PCB board (~€100–115) to a compact **18-key hand-wired mechanical-switch board (~€27–45)**:
+Updated **2026-11-29**. It reflects the move from an 81-key custom-PCB board (~€100–115) to a compact **18-key hand-wired mechanical-switch board** (€47.72 in parts as bought, plus local supplies):
 - two horizontal rows of `1`–`9` (18 keys total) instead of an 81-key grid;
-- Cherry MX-style mechanical keyboard switches snapped into a 3D-printed plate;
+- Cherry MX RGB Blue mechanical keyboard switches snapped into a 3D-printed plate, with relegendable keycaps;
 - direct wiring to 18 GPIOs on a Raspberry Pi Pico H—no custom PCB and no key matrix;
 - even/odd colour coding on the keys as well as on the colour screen;
 - disposable AA batteries with the diode-to-VSYS circuit;
-- 2-inch IPS colour display (ST7789, 320 × 240, landscape).
+- 1.54-inch square IPS colour display (ST7789, 240 × 240).
 
 Implementation details still depend on measuring the real parts.
 
@@ -14,7 +14,7 @@ Implementation details still depend on measuring the real parts.
 
 Build a small, inexpensive physical multiplication board for a nine-year-old, for exploration and parent-guided learning. Priorities, in order:
 1. Simple operation.
-2. Low cost (~€27–45 all-in).
+2. Low cost (€47.72 in parts as bought, plus ~€5–6 of local supplies).
 3. Reliable electronics and durable, pleasant-to-press buttons.
 4. Legibility and appearance.
 5. Easy beginner assembly and repair (no custom PCB).
@@ -27,8 +27,8 @@ Owned or borrowed tools and labour are not counted, and disposable AA cells are 
 | Item | Requirement |
 | --- | --- |
 | Keys | 18 mechanical keyboard switches in two horizontal rows of 9: top row `1`–`9` (first factor), bottom row `1`–`9` (second factor), with an engraved `×` between the rows. |
-| Key labels & colours | Each cap carries its single digit (`1`–`9`), colour-coded by parity: even numbers (`2, 4, 6, 8`) blue, odd numbers (`1, 3, 5, 7, 9`) orange (either via coloured printed labels on off-white caps, or two-colour printed caps). |
-| Display | One 2-inch colour IPS screen above the keys, used in landscape (ST7789, 320 × 240). |
+| Key labels & colours | Each cap carries its single digit (`1`–`9`), colour-coded by parity: even numbers (`2, 4, 6, 8`) blue, odd numbers (`1, 3, 5, 7, 9`) orange, printed on `11 × 9 mm` paper inserts under the keycaps' clear covers. |
+| Display | One 1.54-inch square colour IPS screen above the keys (ST7789, 240 × 240). |
 | Output on screen | Pressing a key updates that factor and immediately shows the product in giant digits (even blue, odd orange). By default, a small `6 × 7` stays visible above the giant `42` so the active factors are always clear; switching to product-only (`42`) is a two-line firmware option. |
 | Number colours | Each whole even number is blue; each whole odd number is orange. |
 | Operators | `×` (and `=` if shown) are white or light grey. |
@@ -38,11 +38,11 @@ Owned or borrowed tools and labour are not counted, and disposable AA cells are 
 
 ## Physical requirements
 
-- Compact teal case with rounded corners (~180 × 115 mm); off-white caps with blue/orange digits (or light-blue/light-orange caps). Space-motif decoration (rocket, Saturn, stars) printed into the top shell.
+- Compact teal case with rounded corners (~180 × 115 mm); white relegendable caps with blue/orange paper digits. Space-motif decoration (rocket, Saturn, stars) printed into the top shell.
 - A 5° rear-up wedge, with a raised display band at the back that makes room for the Pico and display. The batteries sit under the switch area / rear of the case.
-- **Keys:** Cherry MX-style mechanical switches (tactile or clicky) snap-fitted into a 1.5 mm thick 3D-printed switch plate (14 × 14 mm cutouts). Standard MX cross-stem keycaps (3D-printed or purchased blank caps).
+- **Keys:** Cherry MX RGB Blue switches (clicky) snap-fitted into a separate 1.5 mm thick 3D-printed switch plate (14 × 14 mm cutouts) under the top shell. Purchased relegendable MX keycaps (17 × 17 mm).
 - Clear plastic window over the screen. The case opens with M3 screws for repair and has a screw-fastened battery hatch underneath.
-- Rear wall: on/off toggle switch and an opening for the Pico's micro-USB port.
+- Rear wall: on/off rocker switch (E-KWS10) and an opening for the Pico's micro-USB port.
 
 ## Operating behaviour
 

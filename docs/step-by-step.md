@@ -74,15 +74,15 @@ Beep-test with a multimeter that `GND` and `VCC` aren't joined before plugging i
 ## Phase 4: Measure & print a 2-key fit test (1 evening + printing)
 
 **9. Measure your real parts** with calipers and record them in `mechanical/measurements.md`: display outline/mounting holes, Pico H height with Dupont plugs attached, battery holder, rocker switch cutout, and MX switch body.
-**10. Print a small 2-key test plate** (1.5 mm thick, two 14 × 14 mm cutouts) and **2–3 test MX keycaps** with slightly different cross-stem tolerances (skip the cap test if you bought blank MX keycaps).
-**Done when:** switches snap cleanly into the plate without wobbling, and keycaps press on firmly without cracking.
+**10. Print a small 2-key test plate** (1.5 mm thick, 14 × 14 mm cutouts, 19 mm apart; try a few cutout sizes such as 13.9 / 14.0 / 14.1 mm). No keycap test is needed: the relegendable keycaps were bought.
+**Done when:** switches snap cleanly into the plate without wobbling, and the bought keycaps press on firmly.
 
 ---
 
 ## Phase 5: Print the case, plate, and caps (printing + 1 evening)
 
-**11. Print the 18 keycaps** (off-white PLA, or light blue for `2, 4, 6, 8` and light orange for `1, 3, 5, 7, 9`) and make the colour-coded single-digit labels if using stickers.
-**12. Print the compact 5° wedge case** (~180 × 115 mm), switch plate, and battery hatch. Start with a plain top shell if you prefer; space-motif decoration can be printed in now or reprinted later.
+**11. Make the 18 keycap inserts:** print the digits on paper at 100% (`2, 4, 6, 8` blue; `1, 3, 5, 7, 9` orange; two of each), cut them out and slide them under the keycaps' clear covers. See [labels](../labels/README.md).
+**12. Print the compact 5° wedge case** (~180 × 115 mm), the **separate** switch plate, and the battery hatch. Start with a plain top shell if you prefer; space-motif decoration can be printed in now or reprinted later. See [mechanical](../mechanical/README.md) for the parts list.
 
 ---
 
