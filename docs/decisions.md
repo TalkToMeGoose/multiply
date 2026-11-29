@@ -9,12 +9,12 @@ On **21 November**, to bring the total project cost down from ~€100–115 to ~
 - **even/odd colour coding** on the single-digit keys as well as on the colour display;
 - **giant colour-coded product on screen** (with an optional small `6 × 7` header above it, easily toggled in firmware).
 
-Nothing has been ordered yet.
+Parts were ordered on 21 November (see the [order list](order-list.md)). Bench testing started on 27 November (see the [build log](build-log.md)).
 
 | ID | Decision | Choice | Notes |
 | --- | --- | --- | --- |
 | D1 | Controller | **Raspberry Pi Pico H**, €5.50, headers fitted | Has 26 GPIOs: 18 for keys + 6 for display = 24 used, 2 spare. Pico 2 H (€6.50) is an equal alternative. |
-| D2 | Display | **2.0" ST7789 IPS SPI LCD** (320 × 240, 3.3 V) | Waveshare 17344 (€10.90 at Welectron) or generic 2.0" ST7789 IPS (~€4.50 on AliExpress, or any BerryBase 2" IPS to avoid second shipping). |
+| D2 | Display | **1.54" ST7789 IPS SPI LCD** (240 × 240, 3.3 V). Changed 21 November. | DONGKER module from Amazon.de (€10.49). Replaced the earlier 2.0" Waveshare 17344 plan. Wired and tested 27 November. |
 | D3 | Build approach | **Hand-wired, no custom PCB.** Changed 21 November. | With 18 switches, direct GPIO wiring with cut-in-half female Dupont wires takes ~1 hour, avoids KiCad, and saves €25–35. |
 | D4 | Switches and keycaps | **20 Cherry MX-style mechanical switches** (18 used + 2 spare), 19 mm standard pitch. Changed 21 November. | Tactile (Brown) or clicky (Blue). Snap-lock directly into a 1.5 mm 3D-printed switch plate (14 × 14 mm cutouts). 3D-printed or purchased blank MX caps. |
 | D5 | Even/odd colour coding & labels | **Single-digit keys `1`–`9` colour-coded** (even blue, odd orange). Changed 21 November. | Easiest: colour-printed sticker labels under clear tape on off-white caps. Alternative: two-colour 3D-printed caps or filament-swap recessed digits. |

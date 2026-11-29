@@ -11,20 +11,20 @@ flowchart LR
     BAT[3 × AA] --> SW[Toggle switch]
     SW --> D[1N4001 diode]
     D --> MCU[Pico H, VSYS]
-    MCU -->|3V3 OUT| LCD[2-inch IPS display]
+    MCU -->|3V3 OUT| LCD[1.54-inch IPS display]
     ROW1[Top row: 1–9] -->|9 direct GPIO| MCU
     ROW2[Bottom row: 1–9] -->|9 direct GPIO| MCU
     MCU -->|SPI + control, 6 GPIO| LCD
 ```
 
-A **Raspberry Pi Pico H** (with pre-soldered headers) reads 18 mechanical switches directly—one GPIO pin per key—and drives a **2-inch colour IPS display**. No custom PCB, no key matrix, and no soldering on the Pico itself. See the [order list](order-list.md) and [power plan](power.md).
+A **Raspberry Pi Pico H** (with pre-soldered headers) reads 18 mechanical switches directly—one GPIO pin per key—and drives a **1.54-inch colour IPS display**. No custom PCB, no key matrix, and no soldering on the Pico itself. See the [order list](order-list.md) and [power plan](power.md).
 
 ### Components
 
 | Component | Key facts | Status |
 | --- | --- | --- |
 | **Raspberry Pi Pico H** (RP2040) | 26 usable GPIO, two SPI controllers, USB, built-in 1.8–5.5 V input regulator. Headers pre-fitted so female Dupont wires plug straight on. | **Chosen.** €5.50 at BerryBase. Pico 2 H (€6.50) is an equal alternative. |
-| **2.0" ST7789 IPS SPI LCD** | 320 × 240 in landscape, 3.3 V logic and supply (**never connect VCC to 5 V**). IPS so colours stay true at an angle. | **Chosen.** Waveshare 17344 (€10.90 at Welectron, cable included) or generic 2.0" ST7789 IPS (~€4.50 on AliExpress, or any BerryBase 2" IPS module). |
+| **1.54" ST7789 IPS SPI LCD** | 240 × 240, 3.3 V logic and supply (**never connect VCC to 5 V**). IPS so colours stay true at an angle. Pins labelled `GND VCC SCL SDA RES DC CS BLK`. CircuitPython needs `rowstart=80`. | **Bought** (DONGKER, €10.49, 21 November). **Wired and tested 27 November.** No pin header came with it, so wires are soldered straight on. |
 | **Cherry MX-style mechanical switches** (20×) | 18 installed + 2 spare. Standard 14 × 14 mm plate cutout, 1.5 mm plate thickness, 19 mm standard pitch. Tactile (e.g. Outemu/Gateron Brown) or clicky (Blue). Two simple metal pins on the bottom. | **Chosen 21 November.** ~€3–4 (AliExpress) or ~€7–10 (Amazon.de). |
 | **40-wire female–female Dupont ribbon** (20 cm) | Cut in half to make 18+ ready-to-plug switch leads: solder the stripped end to a switch pin, plug the female end onto the Pico header. | **Chosen 21 November.** ~€1–1.50. |
 
